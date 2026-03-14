@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Torah Formation Studio — MetaArchitect v6.2</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+KR:wght@300;400;500;600;700&family=Fira+Code:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #080c12;
+    --bg-mid: #0f1624;
+    --bg-card: #141d2e;
+    --bg-card2: #1a2540;
+    --gold: #c9a84c;
+    --gold-light: #e8cb7a;
+    --gold-dim: #7a6030;
+    --cream: #f0e8d4;
+    --cream-dim: #b8a880;
+    --blue-accent: #3a7bd5;
+    --blue-dim: #1e4a8a;
+    --crimson: #8b2635;
+    --crimson-light: #c94060;
+    --olive: #4a6741;
+    --olive-light: #6fa860;
+    --text-main: #ddd5c0;
+    --text-dim: #8a7e6a;
+    --border: rgba(201,168,76,0.2);
+    --border-bright: rgba(201,168,76,0.5);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: 'EB Garamond', 'Noto Serif KR', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.8;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body.lang-ko {
+    font-family: 'Noto Serif KR', 'EB Garamond', serif;
+    font-size: 16px;
+    line-height: 1.9;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 30%, rgba(58,123,213,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 70%, rgba(201,168,76,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    position: relative; z-index: 10;
+    text-align: center;
+    padding: 2.8rem 2rem 2rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(15,22,36,0.98) 0%, rgba(8,12,18,0.8) 100%);
+  }
+  .header-emblem {
+    font-size: 2rem; letter-spacing: 0.3em; color: var(--gold); margin-bottom: 0.3rem;
+    animation: glowPulse 4s ease-in-out infinite;
+  }
+  @keyframes glowPulse {
+    0%,100%{text-shadow:0 0 20px rgba(201,168,76,.3),0 0 40px rgba(201,168,76,.1)}
+    50%{text-shadow:0 0 30px rgba(201,168,76,.6),0 0 60px rgba(201,168,76,.2)}
+  }
+  .header-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.4rem, 3vw, 2.4rem);
+    font-weight: 900; color: var(--cream);
+    letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.2;
+  }
+  .header-subtitle {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.78rem; color: var(--gold-dim);
+    letter-spacing: 0.2em; margin-top: 0.4rem; text-transform: uppercase;
+  }
+  .header-axiom {
+    font-style: italic; color: var(--text-dim);
+    font-size: 0.92rem; margin-top: 0.7rem;
+    max-width: 620px; margin-left: auto; margin-right: auto;
+  }
+
+  /* ── LANG TOGGLE ── */
+  .lang-bar {
+    position: relative; z-index: 200;
+    display: flex; justify-content: flex-end;
+    padding: 0.5rem 1.5rem;
+    background: rgba(8,12,18,0.95);
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+  }
+  .lang-toggle {
+    display: flex; gap: 0; border: 1px solid var(--border-bright); border-radius: 6px; overflow: hidden;
+  }
+  .lang-btn {
+    font-family: 'Fira Code', monospace; font-size: 0.78rem; letter-spacing: 0.1em;
+    padding: 0.35rem 1rem; border: none; cursor: pointer;
+    background: transparent; color: var(--text-dim);
+    transition: all 0.2s;
+  }
+  .lang-btn.active { background: var(--gold); color: var(--bg-deep); font-weight: 700; }
+  .lang-btn:hover:not(.active) { background: rgba(201,168,76,0.1); color: var(--cream); }
+
+  /* ── TABS ── */
+  .book-tabs {
+    position: sticky; top: 0; z-index: 100;
+    display: flex;
+    background: rgba(8,12,18,0.97);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .book-tab {
+    flex: 1; min-width: 170px;
+    padding: 1rem 1.2rem;
+    font-family: 'Cinzel', serif; font-size: 0.78rem;
+    font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--text-dim); cursor: pointer; border: none;
+    background: transparent; border-bottom: 3px solid transparent;
+    transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  }
+  .book-tab:hover { color: var(--cream); background: rgba(201,168,76,0.05); }
+  .book-tab.active { color: var(--gold); border-bottom-color: var(--gold); background: rgba(201,168,76,0.08); }
+  .tab-num {
+    font-size: 0.68rem; background: var(--border); border-radius: 50%;
+    width: 21px; height: 21px; display: flex; align-items: center; justify-content: center;
+    font-family: 'Fira Code', monospace;
+  }
+  .book-tab.active .tab-num { background: var(--gold); color: var(--bg-deep); }
+
+  /* ── LAYOUT ── */
+  .content-wrap {
+    position: relative; z-index: 1;
+    max-width: 1080px; margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+  .book-panel { display: none; animation: fadeIn 0.4s ease; }
+  .book-panel.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity:0; transform: translateY(14px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  /* ── BOOK HERO ── */
+  .book-hero {
+    display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: start;
+    padding: 2.2rem; background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-card2) 100%);
+    border: 1px solid var(--border); border-radius: 12px; margin-bottom: 1.8rem;
+    position: relative; overflow: hidden;
+  }
+  .book-hero::before {
+    content: attr(data-symbol);
+    position: absolute; right: -0.5rem; top: -1.5rem;
+    font-size: 9rem; color: rgba(201,168,76,0.035);
+    font-family: 'Cinzel', serif; font-weight: 900; pointer-events: none; line-height: 1;
+  }
+  .book-label {
+    font-family: 'Fira Code', monospace; font-size: 0.68rem;
+    letter-spacing: 0.3em; color: var(--gold-dim); text-transform: uppercase; margin-bottom: 0.35rem;
+  }
+  .book-hero h2 {
+    font-family: 'Cinzel', serif; font-size: clamp(1.7rem, 2.8vw, 2.4rem);
+    font-weight: 900; color: var(--cream); letter-spacing: 0.08em;
+    text-transform: uppercase; line-height: 1.1;
+  }
+  .book-subtitle { font-size: 1.05rem; color: var(--gold); margin-top: 0.2rem; font-style: italic; }
+  .book-hebrew { font-size: 1.3rem; color: var(--gold-dim); margin-top: 0.2rem; }
+  .book-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; min-width: 190px;
+  }
+  .stat-box {
+    background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.55rem 0.9rem; text-align: center;
+  }
+  .stat-num { font-family: 'Fira Code', monospace; font-size: 1.2rem; color: var(--gold); display: block; }
+  .stat-label { font-size: 0.62rem; letter-spacing: 0.1em; color: var(--text-dim); text-transform: uppercase; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.9rem; }
+
+  /* ── SECTION NAV ── */
+  .section-nav { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.8rem; }
+  .sec-btn {
+    font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.12em;
+    text-transform: uppercase; padding: 0.4rem 1rem;
+    border: 1px solid var(--border); border-radius: 20px;
+    background: transparent; color: var(--text-dim); cursor: pointer; transition: all 0.22s;
+  }
+  .sec-btn:hover, .sec-btn.active {
+    background: var(--gold); border-color: var(--gold); color: var(--bg-deep); font-weight: 600;
+  }
+
+  /* ── CONTENT SECTIONS ── */
+  .content-section { display: none; }
+  .content-section.active { display: block; animation: fadeIn 0.3s ease; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.4rem 1.8rem; margin-bottom: 1.4rem;
+  }
+  .card-title {
+    font-family: 'Cinzel', serif; font-size: 0.72rem;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 0.9rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .card-title::after { content:''; flex:1; height:1px; background: var(--border); }
+  .card h3 { font-family: 'Cinzel', serif; font-size: 0.95rem; color: var(--cream); margin-bottom: 0.4rem; }
+  .card p { color: var(--text-main); margin-bottom: 0.75rem; }
+  .card p:last-child { margin-bottom: 0; }
+  .section-heading {
+    font-family: 'Cinzel', serif; font-size: 1.15rem; color: var(--cream);
+    font-weight: 600; letter-spacing: 0.07em;
+    padding-bottom: 0.45rem; border-bottom: 1px solid var(--border);
+    margin-bottom: 1.3rem; display: flex; align-items: center; gap: 0.7rem;
+  }
+  .section-heading-icon { color: var(--gold); }
+
+  /* ── OUTLINE LIST ── */
+  .outline-list { list-style: none; }
+  .outline-item {
+    display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: start;
+    padding: 0.85rem 0; border-bottom: 1px solid rgba(201,168,76,0.07);
+  }
+  .outline-item:last-child { border-bottom: none; }
+  .outline-ref {
+    font-family: 'Fira Code', monospace; font-size: 0.76rem; color: var(--gold);
+    white-space: nowrap; padding-top: 0.1rem; min-width: 88px;
+  }
+  .outline-text strong { color: var(--cream); display: block; margin-bottom: 0.12rem; }
+  .outline-text span { color: var(--text-dim); font-size: 0.9rem; }
+
+  /* ── THEME CARDS ── */
+  .theme-grid { display: grid; gap: 0.9rem; }
+  .theme-card {
+    background: var(--bg-card2); border: 1px solid var(--border);
+    border-left: 4px solid var(--gold); border-radius: 8px; padding: 1.1rem 1.4rem;
+  }
+  .theme-card.crimson { border-left-color: var(--crimson-light); }
+  .theme-card.blue    { border-left-color: var(--blue-accent); }
+  .theme-card.olive   { border-left-color: var(--olive-light); }
+  .theme-card.purple  { border-left-color: #9b7fc7; }
+  .theme-card h4 { font-family: 'Cinzel', serif; font-size: 0.92rem; color: var(--cream); margin-bottom: 0.25rem; }
+  .theme-card .ko-label { color: var(--gold-dim); font-style: italic; font-size: 0.83rem; margin-bottom: 0.5rem; }
+  .theme-card p { font-size: 0.93rem; color: var(--text-main); }
+
+  /* ── TAGS ── */
+  .spatial-tag {
+    display: inline-flex; align-items: center; gap: 0.25rem;
+    font-family: 'Fira Code', monospace; font-size: 0.72rem;
+    padding: 0.18rem 0.55rem; border-radius: 4px;
+    border: 1px solid var(--border-bright); color: var(--gold); background: rgba(201,168,76,0.08);
+  }
+  .spatial-tag.bridge { border-color: rgba(58,123,213,0.5); color: #7aadff; background: rgba(58,123,213,0.08); }
+  .spatial-tag.kairos { border-color: rgba(201,168,76,0.8); color: var(--gold-light); background: rgba(201,168,76,0.12); }
+  .spatial-tag.toward { border-color: rgba(111,168,96,0.5); color: var(--olive-light); background: rgba(111,168,96,0.08); }
+  .spatial-tag.stuck  { border-color: rgba(120,120,120,0.5); color: #999; background: rgba(120,120,120,0.08); }
+
+  /* ── BLOCKQUOTE ── */
+  blockquote {
+    border-left: 3px solid var(--gold); padding: 0.75rem 1.1rem; margin: 0.9rem 0;
+    background: rgba(201,168,76,0.04); border-radius: 0 6px 6px 0;
+    font-style: italic; color: var(--cream);
+  }
+  blockquote cite {
+    display: block; font-style: normal; font-size: 0.78rem;
+    color: var(--gold-dim); margin-top: 0.35rem;
+    font-family: 'Fira Code', monospace; letter-spacing: 0.04em;
+  }
+
+  /* ── MOVEMENT FLOW ── */
+  .flow-row {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem;
+    padding: 0.9rem 1.3rem; background: rgba(0,0,0,0.3);
+    border-radius: 8px; border: 1px solid var(--border); margin: 0.9rem 0;
+    font-family: 'Fira Code', monospace; font-size: 0.83rem;
+  }
+  .fn { padding: 0.25rem 0.65rem; border-radius: 4px; color: var(--cream); }
+  .fn.home   { background: rgba(111,168,96,0.2); border: 1px solid rgba(111,168,96,0.4); }
+  .fn.bridge { background: rgba(58,123,213,0.2); border: 1px solid rgba(58,123,213,0.4); }
+  .fn.exile  { background: rgba(139,38,53,0.2);  border: 1px solid rgba(139,38,53,0.4); }
+  .fn.kairos { background: rgba(201,168,76,0.2); border: 1px solid rgba(201,168,76,0.5); color: var(--gold-light); }
+  .fa { color: var(--gold-dim); }
+  .kairos-marker {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    background: rgba(201,168,76,0.08); border: 1px solid var(--border-bright);
+    border-radius: 6px; padding: 0.5rem 0.9rem;
+    font-family: 'Fira Code', monospace; font-size: 0.77rem; color: var(--gold-light); margin: 0.7rem 0;
+  }
+
+  /* ── SCHOLAR GRID ── */
+  .scholar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.9rem; }
+  .scholar-card { background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 8px; padding: 1.1rem; }
+  .scholar-name { font-family: 'Cinzel', serif; font-size: 0.78rem; letter-spacing: 0.13em; color: var(--gold); text-transform: uppercase; margin-bottom: 0.3rem; }
+  .scholar-role { font-size: 0.75rem; color: var(--text-dim); font-style: italic; margin-bottom: 0.6rem; }
+  .scholar-card p { font-size: 0.88rem; color: var(--text-main); }
+
+  /* ── QUIZ ── */
+  .quiz-header { text-align: center; padding: 1.8rem 0 1.3rem; }
+  .quiz-header h3 { font-family: 'Cinzel', serif; font-size: 1.25rem; color: var(--cream); letter-spacing: 0.12em; text-transform: uppercase; }
+  .quiz-header p { color: var(--text-dim); margin-top: 0.35rem; font-size: 0.92rem; }
+  .quiz-progress-bar { background: var(--bg-card); border-radius: 4px; height: 5px; margin: 0.9rem 0; overflow: hidden; }
+  .quiz-progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold-dim), var(--gold)); border-radius: 4px; transition: width 0.5s ease; }
+  .question-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.8rem; margin-bottom: 1.3rem; }
+  .q-number { font-family: 'Fira Code', monospace; font-size: 0.72rem; color: var(--gold-dim); letter-spacing: 0.1em; margin-bottom: 0.7rem; }
+  .q-text { font-size: 1.05rem; color: var(--cream); font-weight: 500; margin-bottom: 1.3rem; line-height: 1.55; }
+  .q-options { display: grid; gap: 0.6rem; }
+  .q-option {
+    display: flex; align-items: flex-start; gap: 0.9rem;
+    padding: 0.85rem 1.1rem; border: 1px solid var(--border);
+    border-radius: 8px; background: rgba(0,0,0,0.2);
+    cursor: pointer; transition: all 0.22s; font-size: 0.93rem; color: var(--text-main);
+  }
+  .q-option:hover:not(.answered) { border-color: var(--gold-dim); background: rgba(201,168,76,0.06); color: var(--cream); }
+  .q-option.correct  { border-color: var(--olive-light); background: rgba(111,168,96,0.12); color: #a8d8a0; }
+  .q-option.wrong    { border-color: var(--crimson-light); background: rgba(139,38,53,0.12); color: #d87a8a; }
+  .q-option.show-correct { border-color: var(--olive-light); background: rgba(111,168,96,0.08); color: #a8d8a0; }
+  .opt-letter { font-family: 'Fira Code', monospace; font-size: 0.78rem; color: var(--gold-dim); min-width: 18px; margin-top: 0.1rem; }
+  .q-option.correct .opt-letter { color: var(--olive-light); }
+  .q-option.wrong .opt-letter   { color: var(--crimson-light); }
+  .q-explanation {
+    margin-top: 0.9rem; padding: 0.85rem 1.1rem;
+    background: rgba(201,168,76,0.05); border: 1px solid var(--border);
+    border-radius: 8px; font-size: 0.88rem; color: var(--cream-dim);
+    display: none; font-style: italic;
+  }
+  .q-explanation.visible { display: block; animation: fadeIn 0.3s ease; }
+  .quiz-score-board {
+    text-align: center; padding: 2.8rem 2rem;
+    background: var(--bg-card); border: 1px solid var(--border-bright);
+    border-radius: 12px; display: none;
+  }
+  .quiz-score-board.visible { display: block; animation: fadeIn 0.5s ease; }
+  .score-num { font-family: 'Cinzel', serif; font-size: 3.8rem; color: var(--gold); font-weight: 900; line-height: 1; text-shadow: 0 0 40px rgba(201,168,76,0.4); }
+  .score-label { font-family: 'Cinzel', serif; font-size: 0.75rem; letter-spacing: 0.25em; color: var(--text-dim); text-transform: uppercase; margin-top: 0.4rem; }
+  .score-message { margin-top: 1.3rem; font-size: 1rem; color: var(--cream-dim); font-style: italic; max-width: 380px; margin-left: auto; margin-right: auto; }
+  .btn-retake {
+    margin-top: 1.8rem; padding: 0.75rem 2.2rem;
+    font-family: 'Cinzel', serif; font-size: 0.78rem; letter-spacing: 0.18em;
+    text-transform: uppercase; background: transparent;
+    border: 1px solid var(--gold); color: var(--gold); border-radius: 6px;
+    cursor: pointer; transition: all 0.22s;
+  }
+  .btn-retake:hover { background: var(--gold); color: var(--bg-deep); }
+
+  /* ── FOOTER ── */
+  .app-footer {
+    border-top: 1px solid var(--border); padding: 1.8rem;
+    text-align: center; color: var(--text-dim); font-size: 0.77rem;
+    font-family: 'Fira Code', monospace; letter-spacing: 0.04em;
+    position: relative; z-index: 1;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 680px) {
+    .book-hero { grid-template-columns: 1fr; }
+    .book-stats { grid-template-columns: repeat(4, 1fr); }
+    .scholar-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-emblem">✦ ✦ ✦</div>
+  <h1 class="header-title" id="hdr-title">Torah Formation Studio</h1>
+  <p class="header-subtitle" id="hdr-sub">MetaArchitect v6.2 · Leviticus · Numbers · Deuteronomy</p>
+  <p class="header-axiom" id="hdr-axiom">All identity formation, all divine encounter, and all vocation emerge from Transitional Space.</p>
+</header>
+
+<!-- LANG BAR -->
+<div class="lang-bar">
+  <div class="lang-toggle">
+    <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" id="btn-ko" onclick="setLang('ko')">한국어</button>
+  </div>
+</div>
+
+<!-- BOOK TABS -->
+<nav class="book-tabs" role="tablist">
+  <button class="book-tab active" id="tab-lev" onclick="switchBook('lev')">
+    <span class="tab-num">III</span>
+    <span id="tab-lev-label">Leviticus</span>
+  </button>
+  <button class="book-tab" id="tab-num" onclick="switchBook('num')">
+    <span class="tab-num">IV</span>
+    <span id="tab-num-label">Numbers</span>
+  </button>
+  <button class="book-tab" id="tab-deu" onclick="switchBook('deu')">
+    <span class="tab-num">V</span>
+    <span id="tab-deu-label">Deuteronomy</span>
+  </button>
+</nav>
+
+<!-- CONTENT -->
+<main class="content-wrap">
+  <div id="panel-lev" class="book-panel active"></div>
+  <div id="panel-num" class="book-panel"></div>
+  <div id="panel-deu" class="book-panel"></div>
+</main>
+
+<footer class="app-footer" id="footer-text">
+  Torah Formation Studio · MetaArchitect v6.2 · Leviticus × Numbers × Deuteronomy<br>
+  <em style="color:var(--gold-dim)">"All identity formation, all divine encounter, and all vocation emerge from Transitional Space."</em>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════════
+   TRANSLATION DATA
+═══════════════════════════════════════════════ */
+const T = {
+  en: {
+    hdrTitle: "Torah Formation Studio",
+    hdrSub: "MetaArchitect v6.2 · Leviticus · Numbers · Deuteronomy",
+    hdrAxiom: "All identity formation, all divine encounter, and all vocation emerge from Transitional Space.",
+    tabs: ["Leviticus", "Numbers", "Deuteronomy"],
+    secBtns: ["Overview", "Structure", "Key Themes", "Scholars", "Formation", "Quiz ×7"],
+    footer: `Torah Formation Studio · MetaArchitect v6.2 · Leviticus × Numbers × Deuteronomy<br><em style="color:var(--gold-dim)">"All identity formation, all divine encounter, and all vocation emerge from Transitional Space."</em>`,
+    quizTitle: ["Formation Quiz — Leviticus", "Formation Quiz — Numbers", "Formation Quiz — Deuteronomy"],
+    quizSub: "Seven questions across content, structure, theology, and v6.2 spatial formation",
+    qLabel: (i) => `Question ${i+1} of 7`,
+    scoreLabel: ["Formation Score — Leviticus", "Formation Score — Numbers", "Formation Score — Deuteronomy"],
+    retake: "Retake Quiz",
+    scoreMsg: [
+      "Keep journeying — return to the content and try again.",
+      "You've begun to locate yourself in the text. Keep crossing.",
+      "Good movement. The threshold is becoming clearer.",
+      "Strong formation — you're reading from the ◉ BRIDGE.",
+      "Excellent. You are operating as a MetaInterpreter.",
+      "Outstanding. The 2×3 field is your native grammar.",
+      "Mastery. You are ready for MetaArchitect Studio (Tier 3)."
+    ],
+    books: {
+      lev: {
+        label: "Book Three of Torah · 레위기",
+        title: "Leviticus",
+        subtitle: "Pertaining to the Levites — הוַיִּקְרָא (Wayyiqra)",
+        hebrew: "וַיִּקְרָא · \"And He Called\"",
+        statLabels: ["Chapters","Verses","Words","BCE (Trad.)"],
+        tags: ["◉ BRIDGE — Sinai Threshold","→ TOWARD Holiness","⚡ Day of Atonement"],
+        tagClasses: ["bridge","toward","kairos"],
+      },
+      num: {
+        label: "Book Four of Torah · 민수기",
+        title: "Numbers",
+        subtitle: "In the Wilderness — בְּמִדְבַּר (Bemidbar)",
+        hebrew: "בְּמִדְבַּר · \"In the Wilderness\"",
+        statLabels: ["Chapters","Verses","Words","Censuses"],
+        tags: ["◉ BRIDGE — 40yr Wilderness","⚡ Kadesh-Barnea Crisis","— STUCK → New Generation"],
+        tagClasses: ["bridge","kairos","stuck"],
+      },
+      deu: {
+        label: "Book Five of Torah · 신명기",
+        title: "Deuteronomy",
+        subtitle: "Words — דְּבָרִים (Debarim)",
+        hebrew: "דְּבָרִים · \"The Words\"",
+        statLabels: ["Chapters","Verses","Words","Speeches"],
+        tags: ["◉ BRIDGE — Plains of Moab","⚡ Two Ways (Deut 30)","→ Shema: Love YHWH"],
+        tagClasses: ["bridge","kairos","toward"],
+      }
+    }
+  },
+  ko: {
+    hdrTitle: "토라 형성 스튜디오",
+    hdrSub: "메타아키텍트 v6.2 · 레위기 · 민수기 · 신명기",
+    hdrAxiom: "모든 정체성 형성, 모든 신적 만남, 모든 소명은 전환적 공간에서 발생한다.",
+    tabs: ["레위기", "민수기", "신명기"],
+    secBtns: ["개요", "구조", "주요 주제", "학자들", "형성", "퀴즈 ×7"],
+    footer: `토라 형성 스튜디오 · 메타아키텍트 v6.2 · 레위기 × 민수기 × 신명기<br><em style="color:var(--gold-dim)">"모든 정체성 형성, 모든 신적 만남, 모든 소명은 전환적 공간에서 발생한다."</em>`,
+    quizTitle: ["형성 퀴즈 — 레위기", "형성 퀴즈 — 민수기", "형성 퀴즈 — 신명기"],
+    quizSub: "내용, 구조, 신학 및 v6.2 공간 형성에 관한 7문항",
+    qLabel: (i) => `제 ${i+1}문항 / 7문항`,
+    scoreLabel: ["형성 점수 — 레위기", "형성 점수 — 민수기", "형성 점수 — 신명기"],
+    retake: "다시 풀기",
+    scoreMsg: [
+      "계속 여정을 이어가세요 — 내용으로 돌아가 다시 도전하십시오.",
+      "본문 안에서 자신의 위치를 찾기 시작했습니다. 계속 건너가십시오.",
+      "좋은 움직임입니다. 문턱이 점점 더 뚜렷해지고 있습니다.",
+      "강한 형성입니다 — ◉ 전환적 공간에서 읽고 계십니다.",
+      "탁월합니다. 메타해석자로 작동하고 있습니다.",
+      "뛰어납니다. 2×3 공간 언어가 이제 모국어가 되었습니다.",
+      "숙달. 메타아키텍트 스튜디오(Tier 3)로 나아갈 준비가 되었습니다."
+    ],
+    books: {
+      lev: {
+        label: "토라의 세 번째 책 · Leviticus",
+        title: "레위기",
+        subtitle: "레위인들에 관한 책 — הוַיִּקְרָא (와이크라)",
+        hebrew: "וַיִּקְרָא · \"그가 부르시니라\"",
+        statLabels: ["장","절","단어 수","기원전 (전통)"],
+        tags: ["◉ 전환 — 시내산 문턱","→ 거룩함을 향하여","⚡ 속죄일"],
+        tagClasses: ["bridge","toward","kairos"],
+      },
+      num: {
+        label: "토라의 네 번째 책 · Numbers",
+        title: "민수기",
+        subtitle: "광야에서 — בְּמִדְבַּר (베미드바르)",
+        hebrew: "בְּמִדְבַּר · \"광야에서\"",
+        statLabels: ["장","절","단어 수","인구조사 횟수"],
+        tags: ["◉ 전환 — 40년 광야","⚡ 가데스-바네아 위기","— 정체 → 새 세대"],
+        tagClasses: ["bridge","kairos","stuck"],
+      },
+      deu: {
+        label: "토라의 다섯 번째 책 · Deuteronomy",
+        title: "신명기",
+        subtitle: "말씀들 — דְּבָרִים (데바림)",
+        hebrew: "דְּבָרִים · \"그 말씀들\"",
+        statLabels: ["장","절","단어 수","설교 편수"],
+        tags: ["◉ 전환 — 모압 평지","⚡ 두 길 (신 30장)","→ 쉐마: 여호와를 사랑하라"],
+        tagClasses: ["bridge","kairos","toward"],
+      }
+    }
+  }
+};
+
+/* ═══════════════════════════════════════════════
+   CONTENT: LEVITICUS
+═══════════════════════════════════════════════ */
+const content = {
+  lev: {
+    stats: ["27","850","18,962","1445"],
+    en: {
+      overview: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> Book Overview</div>
+<div class="card">
+  <p>Leviticus stands between the redemption narrative of <em>Exodus</em> and the wilderness journey of <em>Numbers</em>, providing Israel with the complete apparatus for maintaining covenant relationship with a holy God. It is neither a dry law code nor mere ritual instruction — it is <strong>the architecture of a mobile holiness system</strong> for a nomadic covenant community still living in ◉ Transitional Space.</p>
+  <p>The Hebrew title <em>Wayyiqra</em> — "And He Called" — frames the entire book as divine address. God speaks first. Holiness is not self-achieved but response to prior grace. The Greek/Latin title "Leviticus" captures the priestly focus, but the Hebrew title is more theologically precise: God is calling a people into the in-between.</p>
+  <blockquote>"Be holy, for I am holy." — Leviticus 19:2<cite>// The governing command — holiness as relational movement, not static possession</cite></blockquote>
+  <p>The book moves in a double arc: <strong>inward</strong> (chapters 1–16: approaching God through sacrifice, mediation, and purification, culminating in the Day of Atonement) and <strong>outward</strong> (chapters 17–27: living from God's presence through ethics, festivals, and the radical social reset of Jubilee). God does not stay in the center — the center moves outward into the community's shared life.</p>
+</div>
+<div class="card">
+  <div class="card-title">◉ Spatial Location in the 2×3 Field</div>
+  <div class="flow-row">
+    <span class="fn exile">○ Unclean / Far</span><span class="fa">→</span>
+    <span class="fn bridge">◉ BRIDGE (sacrifice / purification)</span><span class="fa">⚡</span>
+    <span class="fn home">● Holy / Near</span>
+  </div>
+  <p>The book is entirely delivered from ◉ BRIDGE — at the foot of Sinai, in the wilderness, between liberation and possession. Holiness is <em>for the journey</em>, not merely for after the arrival. God's revelation comes to a people in motion.</p>
+</div>`,
+
+      structure: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> Structure & Outline</div>
+<div class="card">
+  <div class="card-title">Seven-Part Structure</div>
+  <ul class="outline-list">
+    <li class="outline-item"><span class="outline-ref">Lev 1–7</span><div class="outline-text"><strong>The Sacrificial System — 제사 체계</strong><span>Five offerings (burnt, grain, peace, sin, guilt) — five dimensions of relational movement toward God. Each offering names a different wound in the relationship and a different motion of repair.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">Lev 8–10</span><div class="outline-text"><strong>Priestly Ordination — 제사장 위임</strong><span>Aaron and sons consecrated as ▫ INTERPRETERS — boundary-crossers who mediate between the holy and the human. The warning of Nadab and Abihu (10:1–2): the threshold cannot be crossed casually.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">Lev 11–15</span><div class="outline-text"><strong>Purity Laws — 정결법</strong><span>Clean/unclean categories map movement relative to God's holy presence. Purity is not moral superiority but directional readiness — orientation toward the holy center.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">Lev 16</span><div class="outline-text"><strong>Day of Atonement — 속죄일 ⚡</strong><div class="kairos-marker">⚡ KAIROS — annual national purification; the book's climactic center</div><span>The High Priest enters the Holy of Holies once a year. Two goats: one sacrificed, one sent into the wilderness bearing the community's sin. The scapegoat too enters Transitional Space.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">Lev 17–25</span><div class="outline-text"><strong>Holiness Code — 성결 법전</strong><span>Ethics of holy community: care for the poor (19:9–10), love of the alien-stranger (19:33–34), honest commerce, fair treatment of workers. Holiness radiates outward. Culminates in the Jubilee (Lev 25).</span></div></li>
+    <li class="outline-item"><span class="outline-ref">Lev 26</span><div class="outline-text"><strong>Covenant Consequences — 언약의 결과</strong><span>Blessings and curses. God's promise to "walk among" the people (Lev 26:12). Even in exile, the covenant is not terminated — repentance re-opens the path → TOWARD.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">Lev 27</span><div class="outline-text"><strong>Votive Offerings — 헌신의 제물</strong><span>Dedicated things and their redemption. The book ends as it began: with devotion and the community's ongoing orientation toward the holy.</span></div></li>
+  </ul>
+</div>`,
+
+      themes: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> Key Themes</div>
+<div class="theme-grid">
+  <div class="theme-card"><h4>Holiness — 거룩함</h4><div class="ko-label">Relational, not Static</div><p>"Be holy, for I am holy" (Lev 19:2) is not a demand for perfection but an invitation into a relational dynamic. Holiness is constituted through ongoing encounter in ◉ Transitional Space — it is directional movement toward God, not a fixed state of arrival.</p></div>
+  <div class="theme-card crimson"><h4>Sacrifice & Blood — 제사 / 피</h4><div class="ko-label">Life-for-life movement</div><p>"The life of the flesh is in the blood" (Lev 17:11). Each offering maps a different wound between creature and Creator and initiates a specific motion of repair. Blood is the currency of life exchanged in the space between alienation and belonging.</p></div>
+  <div class="theme-card blue"><h4>Atonement — 속죄 (kipper כִּפֶּר)</h4><div class="ko-label">To cover, to wipe clean — repeated action</div><p>Atonement is not a one-time fix but repeated ritual movement: daily sacrifices, annual Day of Atonement. The relationship cannot be automated; it must be entered again and again through the ◉ BRIDGE of sacrifice and priesthood.</p></div>
+  <div class="theme-card olive"><h4>Jubilee — 희년 (Lev 25)</h4><div class="ko-label">Institutionalized deterritorialization</div><p>"The land is mine; you are but aliens and tenants" (Lev 25:23). Every 50 years: land returns to original families, debt-slaves are freed, wealth is redistributed. Jubilee is the most radical structural deterritorialization in Scripture — no one can permanently own or control the ◉ BRIDGE.</p></div>
+  <div class="theme-card purple"><h4>The Stranger Within — לֵּוִ (ger)</h4><div class="ko-label">Lev 19:33–34 as Justice Hermeneutic</div><p>"You shall love the stranger who sojourns with you as yourself, for you were strangers in the land of Egypt." The ■ GUEST at Israel's threshold is the paradigmatic test of holiness. A community is holy when those who arrive at its threshold are welcomed into movement — not frozen outside it.</p></div>
+</div>
+<div class="card" style="margin-top:1.3rem;">
+  <div class="card-title">God's Movement — הִתְהַלַּכְתִּי</div>
+  <blockquote>"I will walk among you and be your God, and you shall be my people." — Leviticus 26:12<cite>// Hebrew: hithalakti — "I will walk about" (not "I will sit enthroned"). God is mobile presence, not fixed deity.</cite></blockquote>
+  <p>Not a God who sits in a fixed temple demanding approach, but a God who <em>walks among</em> a journeying people. Holiness is not arrival — it is ongoing transformation as community moves with God from Sinai toward consummation.</p>
+</div>`,
+
+      scholars: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> Five Scholars — Forest Layer</div>
+<div class="scholar-grid">
+  <div class="scholar-card"><div class="scholar-name">John Collins</div><div class="scholar-role">Historical-Critical · Yale</div><p>Identifies two compositional strata: the Priestly Code (Lev 1–16, exilic, 6th c. BCE) and the Holiness Code (Lev 17–27, post-exilic, 5th c.). The text's theological authority does not depend on single authorship. Comparative ritual analysis connects Levitical sacrifice to Ancient Near Eastern parallels.</p></div>
+  <div class="scholar-card"><div class="scholar-name">Brevard Childs</div><div class="scholar-role">Canonical Criticism · Yale</div><p>The final canonical form presents coherent theological witness. The two-part movement (Lev 1–16: approaching God; Lev 17–27: living from God's presence) creates intentional canonical pedagogy: cult before ethics, but neither without the other.</p></div>
+  <div class="scholar-card"><div class="scholar-name">Walter Brueggemann</div><div class="scholar-role">Rhetorical / Counter-Imperial</div><p>Reads Leviticus as counter-imperial architecture. Jubilee (Lev 25) is the most radical deterritorialization in Scripture — an annual interruption of imperial accumulation. Holiness in Lev 19 already includes justice: "Be holy" always meant "be merciful and just."</p></div>
+  <div class="scholar-card"><div class="scholar-name">Bernhard Anderson</div><div class="scholar-role">Tradition-Historical</div><p>The Sinai setting is Israel's ritual constitution given at the mountain of revelation — not random legislation but covenant stipulations flowing from Exodus 19–24. Sanctuary and community are inseparable in the tradition.</p></div>
+  <div class="scholar-card"><div class="scholar-name">Michael Coogan</div><div class="scholar-role">Literary Analysis</div><p>Sacrificial instructions use elevated, rhythmic language — "liturgical poetry." The concentric structure (movement inward to Lev 16, then outward to Lev 25) makes the Day of Atonement not an isolated ritual but the book's structural center from which all ethics radiate.</p></div>
+</div>
+<div class="card" style="margin-top:1.3rem;">
+  <div class="card-title">Wood + Forest Integration</div>
+  <p><strong>Wood (Korean Presentation):</strong> Affirms Mosaic authorship (1445 BCE), reads Leviticus as preparation for the cross — animal blood → Christ's blood; "Be holy" → "Be merciful" (Luke 6:36).</p>
+  <p><strong>Forest (Scholarship):</strong> Adds tradition-historical depth and counter-imperial social analysis. The christological reading is a <em>Transitional interpretive bridge</em> built from between-the-Testaments space — not an emic claim about what Leviticus itself intended.</p>
+  <p><strong>Synthesis:</strong> Leviticus is a manual for nomadic holiness — teaching redeemed community how to approach holy God safely, maintain God's presence continuously, live justly as holy community, and move toward promise faithfully.</p>
+</div>`,
+
+      formation: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> Formation Layer — v6.2</div>
+<div class="card">
+  <div class="card-title">Triadic Phase Transition</div>
+  <div class="flow-row">
+    <span class="fn exile">○ Unclean / Far</span><span class="fa">→</span>
+    <span class="fn bridge">◉ BRIDGE (sacrifice / purification)</span><span class="fa">⚡</span>
+    <span class="fn home">● Holy / Near</span>
+  </div>
+  <p>New WHERE (relocation: from far to near), reconstituted WHO (identity as holy people, not formerly-enslaved people), empowered WHAT (vocation as priestly community mediating God's presence — Exod 19:6).</p>
+</div>
+<div class="card">
+  <div class="card-title">KAIROS: Day of Atonement (Lev 16)</div>
+  <p>The High Priest's annual entry into the Holy of Holies cannot be casual, repeated carelessly, or skipped. The scapegoat sent into the wilderness mirrors the community's ◉ BRIDGE condition — bearing what cannot be retained, going where no one else goes, carrying the STUCK condition out into the open.</p>
+  <blockquote>Formation question: What must be sent into the wilderness so the community can move → TOWARD again?<cite>// Lev 16 as formation practice for communities carrying unresolved corporate sin or grief</cite></blockquote>
+</div>
+<div class="card">
+  <div class="card-title">Jubilee as Justice Practice — 🛡️ Shield: Diaspora / Immigrant Communities</div>
+  <p>Leviticus 25 and 19:33–34 together constitute the book's justice architecture. For Korean diaspora communities and Asian American contexts, the text is direct address: <em>you were strangers; therefore do not make strangers of others.</em> The colonial memory of being the ger is the experiential ground of the command.</p>
+  <p>The Jubilee prevents any community from claiming permanent ownership of the ◉ BRIDGE — including communities of faith that have "arrived" and now control access to their institutions. The formation question returns every generation: <em>Who is frozen at our threshold, and what do we owe them?</em></p>
+</div>`
+    },
+
+    ko: {
+      overview: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> 책 개요</div>
+<div class="card">
+  <p>레위기는 <em>출애굽기</em>의 구속 서사와 <em>민수기</em>의 광야 여정 사이에 자리하며, 이스라엘에게 거룩하신 하나님과 언약 관계를 유지하기 위한 완전한 체계를 제공합니다. 이 책은 단순한 법전이나 제의적 규정집이 아니라 — 여전히 ◉ 전환적 공간 안에서 살아가는 유목 언약 공동체를 위한 <strong>이동 가능한 거룩함 체계의 설계도</strong>입니다.</p>
+  <p>히브리어 제목 <em>와이크라</em>(וַיִּקְרָא) — "그가 부르시니라" — 는 이 책 전체를 신적 부름의 말씀으로 규정합니다. 하나님이 먼저 말씀하십니다. 거룩함은 스스로 획득하는 것이 아니라 선행하는 은혜에 대한 응답입니다. 그리스어/라틴어 제목 "레위기"는 제사장 제도에 초점을 맞추지만, 히브리어 제목이 신학적으로 더 정확합니다: 하나님이 한 백성을 중간 공간으로 부르고 계십니다.</p>
+  <blockquote>"너희는 거룩하라 이는 나 여호와 너희 하나님이 거룩함이니라." — 레위기 19:2<cite>// 이 책을 지배하는 명령 — 거룩함은 정적인 상태가 아니라 관계적 운동</cite></blockquote>
+  <p>이 책은 이중 호弧로 움직입니다: <strong>내향적 운동</strong>(1–16장: 희생 제사, 중보, 정결을 통해 하나님께 나아감, 속죄일에서 정점)과 <strong>외향적 운동</strong>(17–27장: 윤리, 절기, 그리고 희년의 급진적 사회 재설정을 통해 하나님의 임재로부터 살아감). 하나님은 중심에 머물러 계시지 않습니다 — 그 중심이 공동체의 공동 생활 안으로 밖을 향해 나아갑니다.</p>
+</div>
+<div class="card">
+  <div class="card-title">◉ 2×3 공간 장에서의 위치</div>
+  <div class="flow-row">
+    <span class="fn exile">○ 부정함 / 멀리</span><span class="fa">→</span>
+    <span class="fn bridge">◉ 전환 (제사 / 정결)</span><span class="fa">⚡</span>
+    <span class="fn home">● 거룩함 / 가까이</span>
+  </div>
+  <p>이 책 전체가 ◉ 전환 공간에서 전달됩니다 — 시내산 기슭, 광야, 해방과 소유 사이에서. 거룩함은 도착 이후를 위한 것이 아니라 <em>여정을 위한 것</em>입니다. 하나님의 계시는 운동 중인 백성에게 옵니다.</p>
+</div>`,
+
+      structure: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> 구조 및 개요</div>
+<div class="card">
+  <div class="card-title">7부 구조</div>
+  <ul class="outline-list">
+    <li class="outline-item"><span class="outline-ref">레위기 1–7</span><div class="outline-text"><strong>제사 체계 — The Sacrificial System</strong><span>다섯 가지 제사(번제, 소제, 화목제, 속죄제, 속건제) — 하나님을 향한 관계적 운동의 다섯 가지 차원. 각 제사는 관계의 서로 다른 상처를 명명하고 그에 맞는 회복의 운동을 시작합니다.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">레위기 8–10</span><div class="outline-text"><strong>제사장 위임 — Priestly Ordination</strong><span>아론과 아들들이 ▫ 해석자로 성별됨 — 거룩한 것과 인간적인 것 사이를 중재하는 경계 횡단자들. 나답과 아비후의 경고(10:1–2): 문턱은 함부로 건널 수 없습니다.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">레위기 11–15</span><div class="outline-text"><strong>정결법 — Purity Laws</strong><span>정결/부정결의 범주는 하나님의 거룩한 임재에 대한 상대적 운동을 지도화합니다. 정결함은 도덕적 우월성이 아니라 방향적 준비 상태 — 거룩한 중심을 향한 방향 설정입니다.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">레위기 16</span><div class="outline-text"><strong>속죄일 — Day of Atonement ⚡</strong><div class="kairos-marker">⚡ 카이로스 — 연례 국가 정결; 이 책의 절정적 중심</div><span>대제사장이 일 년에 한 번 지성소에 들어갑니다. 두 마리의 염소: 하나는 희생제물로, 다른 하나는 공동체의 죄를 지고 광야로 보내집니다. 속죄 염소도 전환적 공간으로 들어갑니다.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">레위기 17–25</span><div class="outline-text"><strong>성결 법전 — Holiness Code</strong><span>거룩한 공동체의 윤리: 가난한 자를 위한 배려(19:9–10), 나그네 사랑(19:33–34), 정직한 상거래, 노동자의 공정한 대우. 거룩함은 밖을 향해 방사됩니다. 희년(레위기 25장)에서 절정에 달합니다.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">레위기 26</span><div class="outline-text"><strong>언약의 결과 — Covenant Consequences</strong><span>축복과 저주. "내가 너희 중에 행하리라"는 하나님의 약속(레 26:12). 포로 중에도 언약은 끊어지지 않습니다 — 회개가 → 향함의 길을 다시 엽니다.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">레위기 27</span><div class="outline-text"><strong>헌신의 제물 — Votive Offerings</strong><span>헌납된 것들과 그 속량. 책은 시작한 것처럼 끝납니다: 헌신과 공동체의 거룩한 것을 향한 지속적인 방향 설정으로.</span></div></li>
+  </ul>
+</div>`,
+
+      themes: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> 주요 주제</div>
+<div class="theme-grid">
+  <div class="theme-card"><h4>거룩함 — Holiness</h4><div class="ko-label">정적 상태가 아닌 관계적 운동</div><p>"너희는 거룩하라 이는 나 여호와 너희 하나님이 거룩함이니라"(레 19:2)는 완벽함에 대한 요구가 아니라 관계적 역동성으로의 초대입니다. 거룩함은 ◉ 전환적 공간에서의 지속적 만남을 통해 구성됩니다 — 도달의 고정된 상태가 아니라 하나님을 향한 방향적 운동입니다.</p></div>
+  <div class="theme-card crimson"><h4>제사와 피 — Sacrifice & Blood</h4><div class="ko-label">생명 대 생명의 운동</div><p>"육체의 생명은 피에 있음이라"(레 17:11). 각 제사는 창조물과 창조주 사이의 서로 다른 상처를 지도화하고 특정한 회복의 운동을 시작합니다. 피는 소외와 소속 사이의 공간에서 교환되는 생명의 화폐입니다.</p></div>
+  <div class="theme-card blue"><h4>속죄 — Atonement (kipper כִּפֶּר)</h4><div class="ko-label">덮다, 닦아내다 — 반복적 행위</div><p>속죄는 일회성 해결이 아니라 반복적 의례적 운동입니다: 매일의 제사, 연례 속죄일. 관계는 자동화될 수 없습니다; 희생과 제사장직의 ◉ 전환 공간을 통해 거듭 들어가야 합니다.</p></div>
+  <div class="theme-card olive"><h4>희년 — Jubilee (레위기 25장)</h4><div class="ko-label">제도화된 탈영토화</div><p>"토지를 영구히 팔지 말 것은 토지는 다 내 것임이니라 너희는 거류민이요 동거하는 자로서 나와 함께 있느니라"(레 25:23). 50년마다: 땅이 원래 가족에게 돌아오고, 부채 노예가 해방되며, 부가 재분배됩니다. 희년은 성경에서 가장 급진적인 구조적 탈영토화입니다.</p></div>
+  <div class="theme-card purple"><h4>내부의 이방인 — The Stranger (ger)</h4><div class="ko-label">레위기 19:33–34 — 정의의 해석학적 원리</div><p>"너와 함께 있는 거류민을 너희 중에서 낳은 자 같이 여기며 자신같이 사랑하라 너희도 애굽 땅에서 거류민이 되었었느니라." 이스라엘의 문턱에 선 ■ 손님은 거룩함의 패러다임적 시험 사례입니다. 한국 디아스포라 공동체에게 이 본문은 직접적인 말씀입니다.</p></div>
+</div>
+<div class="card" style="margin-top:1.3rem;">
+  <div class="card-title">하나님의 운동 — הִתְהַלַּכְתִּי</div>
+  <blockquote>"내가 너희 중에 행하여 너희의 하나님이 되고 너희는 내 백성이 될 것이니라." — 레위기 26:12<cite>// 히브리어: 히트할라크티 — "내가 거닐 것이다" (보좌에 앉는 것이 아니라). 하나님은 이동하는 임재이십니다.</cite></blockquote>
+  <p>고정된 성전에 앉아 접근을 요구하는 하나님이 아니라 여정 중인 백성 <em>가운데 거니시는</em> 하나님. 거룩함은 도착이 아닙니다 — 공동체가 시내산에서 완성을 향해 하나님과 함께 움직이는 지속적 변화입니다.</p>
+</div>`,
+
+      scholars: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> 다섯 학자 — 숲(Forest) 층위</div>
+<div class="scholar-grid">
+  <div class="scholar-card"><div class="scholar-name">존 콜린스 (John Collins)</div><div class="scholar-role">역사비평 · 예일 대학교</div><p>두 가지 구성 층위를 구분합니다: 제사장 법전(레 1–16, 포로기, 기원전 6세기)과 성결 법전(레 17–27, 포로 후기, 5세기). 신학적 권위는 단일 저자성에 달려 있지 않습니다. 비교 제의 분석을 통해 레위기의 제사를 고대 근동의 유사 사례와 연결합니다.</p></div>
+  <div class="scholar-card"><div class="scholar-name">브레바드 차일즈 (Brevard Childs)</div><div class="scholar-role">정경비평 · 예일 대학교</div><p>최종 정경 형태가 일관된 신학적 증언을 제시한다고 강조합니다. 2부 운동(레 1–16: 하나님께 나아감; 레 17–27: 하나님의 임재로부터 살아감)은 의도적인 정경적 교육법을 만듭니다: 제의가 윤리보다 앞서지만, 어느 하나도 다른 하나 없이는 존재하지 않습니다.</p></div>
+  <div class="scholar-card"><div class="scholar-name">월터 브루거만 (Walter Brueggemann)</div><div class="scholar-role">수사학 / 반제국 비평</div><p>레위기를 반제국적 건축물로 읽습니다. 희년(레 25장)은 성경에서 가장 급진적인 탈영토화 — 제국의 축적에 대한 연례적 중단입니다. 레 19장의 거룩함은 이미 정의를 포함합니다: "거룩하라"는 언제나 "자비롭고 공의롭게 살라"를 의미했습니다.</p></div>
+  <div class="scholar-card"><div class="scholar-name">버나드 앤더슨 (Bernhard Anderson)</div><div class="scholar-role">전승사</div><p>시내산 배경은 계시의 산에서 주어진 이스라엘의 제의적 헌법입니다 — 임의적 법률이 아니라 출애굽기 19–24장에서 흘러나오는 언약 조항들. 성소와 공동체는 전승에서 분리될 수 없습니다.</p></div>
+  <div class="scholar-card"><div class="scholar-name">마이클 쿠건 (Michael Coogan)</div><div class="scholar-role">문학적 분석</div><p>제사 규정이 고양된 리듬감 있는 언어를 사용합니다 — "예전적 시(詩)". 동심원적 구조(레 16을 향한 내향적 운동, 이후 레 25를 향한 외향적 운동)는 속죄일을 고립된 의례가 아니라 모든 윤리가 방사되는 책의 구조적 중심으로 만듭니다.</p></div>
+</div>
+<div class="card" style="margin-top:1.3rem;">
+  <div class="card-title">나무(Wood) + 숲(Forest) 통합</div>
+  <p><strong>나무(한국어 발표):</strong> 모세의 저작권(기원전 1445년)을 긍정하고, 레위기를 십자가를 위한 준비로 읽습니다 — 동물의 피 → 그리스도의 피; "거룩하라" → "자비롭게 하라"(눅 6:36).</p>
+  <p><strong>숲(학문적 연구):</strong> 전승사적 깊이와 반제국적 사회 분석을 추가합니다. 기독론적 독법은 <em>전환적 해석 다리</em> — 두 성약 사이의 공간에서 구축된 것이지, 레위기 자체가 의도한 에믹(emic) 주장이 아닙니다.</p>
+  <p><strong>종합:</strong> 레위기는 유목 민족의 거룩함을 위한 교범입니다 — 하나님께 안전하게 나아가고, 하나님의 임재를 지속적으로 유지하며, 거룩한 공동체로 공의롭게 살고, 약속을 향해 신실하게 나아가는 방법을 가르칩니다.</p>
+</div>`,
+
+      formation: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> 형성 층위 — v6.2</div>
+<div class="card">
+  <div class="card-title">삼중 국면 전환</div>
+  <div class="flow-row">
+    <span class="fn exile">○ 부정함 / 멀리</span><span class="fa">→</span>
+    <span class="fn bridge">◉ 전환 (제사 / 정결)</span><span class="fa">⚡</span>
+    <span class="fn home">● 거룩함 / 가까이</span>
+  </div>
+  <p>새로운 어디(WHERE: 멀리서 가까이로의 재배치), 재구성된 누구(WHO: 이전에 노예였던 백성이 아니라 거룩한 백성으로서의 정체성), 권한 부여된 무엇(WHAT: 하나님의 임재를 열방에 중재하는 제사장 공동체 — 출 19:6).</p>
+</div>
+<div class="card">
+  <div class="card-title">카이로스: 속죄일 (레위기 16장)</div>
+  <p>대제사장의 연례적 지성소 입장은 무심코, 부주의하게, 혹은 생략될 수 없습니다. 광야로 보내지는 속죄 염소는 공동체의 ◉ 전환 상태를 반영합니다 — 보유할 수 없는 것을 짊어지고, 아무도 가지 않는 곳으로 가며, 정체된(STUCK) 상태를 밖으로 가지고 나가는 것입니다.</p>
+  <blockquote>형성을 위한 질문: 공동체가 다시 → 향해 나아가기 위해 광야로 보내야 할 것은 무엇입니까?<cite>// 레 16장 — 해결되지 않은 공동 죄책이나 슬픔을 지닌 공동체를 위한 형성 실천</cite></blockquote>
+</div>
+<div class="card">
+  <div class="card-title">정의 실천으로서의 희년 — 🛡️ 방패: 디아스포라/이민자 공동체</div>
+  <p>레위기 25장과 19:33–34는 함께 이 책의 정의 건축물을 구성합니다. 한국 디아스포라 공동체와 아시아계 미국인 맥락에서 이 본문은 직접적 말씀입니다: <em>당신도 이방인이었으니 다른 이들을 이방인으로 만들지 말라.</em> 게르(나그네)였던 식민지적 기억이 이 명령의 경험적 토대입니다.</p>
+  <p>희년은 어떤 공동체도 ◉ 전환 공간을 영구적으로 소유하거나 통제하는 것을 막습니다 — 이미 "도착"하여 이제 제도 접근을 통제하는 신앙 공동체도 포함하여. 형성의 질문은 매 세대마다 돌아옵니다: <em>우리의 문턱에서 누가 움직임의 가능성 없이 정체되어 있으며, 우리가 그들에게 진 것은 무엇입니까?</em></p>
+</div>`
+    }
+  },
+
+  num: {
+    stats: ["36","1,288","32,902","2"],
+    en: {
+      overview: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> Book Overview</div>
+<div class="card">
+  <p>Numbers bridges the Sinai instruction of Exodus–Leviticus with the covenant renewal of Deuteronomy. It is a book of <strong>two censuses, one condemned generation, forty years of wilderness, and one new beginning</strong>. The Hebrew title <em>Bemidbar</em> — "In the Wilderness" — names the book's spatial theology precisely: Israel's entire existence during this period is ◉ Transitional Space, and the wilderness is where covenant identity is either forged or destroyed.</p>
+  <p>The book's dramatic structure pivots on a single KAIROS moment — the spy narrative at Kadesh-Barnea (Num 13–14). Everything before it is preparation; everything after it is consequence and renewal. Two censuses (Num 1 and 26) frame the arc: same count, different people. God's faithfulness outlives a generation's failure.</p>
+  <blockquote>"The wilderness is neither punishment alone nor paradise — it is the crucible where covenant identity is forged through testing, provision, and failure."<cite>// v6.2 Formation Layer — Wilderness as ◉ Transitional Formation Space</cite></blockquote>
+</div>
+<div class="card">
+  <div class="card-title">The Dialectic of Numbers</div>
+  <div class="flow-row">
+    <span class="fn home">● Sinai</span><span class="fa">→</span>
+    <span class="fn bridge">◉ BRIDGE (wilderness)</span><span class="fa">⚡</span>
+    <span class="fn exile">○ Judgment (Num 14)</span><span class="fa">→</span>
+    <span class="fn kairos">⚡ New Gen (Num 26)</span><span class="fa">→</span>
+    <span class="fn home">→ Canaan</span>
+  </div>
+  <p>The core dialectic: <strong>God's Faithfulness vs. Human Waywardness</strong>. The covenant indicative — "I am YHWH your God" — remains constant even as the covenant imperative — "trust and obey" — is repeatedly failed. Numbers does not hide the failure; it narrates it as the very ground on which God's fidelity becomes most visible.</p>
+</div>`,
+
+      structure: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> Structure & Outline</div>
+<div class="card">
+  <div class="card-title">Five-Stage Wilderness Journey</div>
+  <ul class="outline-list">
+    <li class="outline-item"><span class="outline-ref">Num 1–10</span><div class="outline-text"><strong>Israel Organized at Sinai — 이스라엘의 조직화</strong><span>First census (603,550 men), camp arrangement around the Tabernacle, Levitical assignments, silver trumpets, cloud guidance. God organizes before sending. The community is numbered — God counts covenant people.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">Num 11–15</span><div class="outline-text"><strong>Rebellion and Rejection — 불순종과 거부 ⚡</strong><div class="kairos-marker">⚡ KAIROS — Kadesh-Barnea: the decisive threshold moment of the entire book</div><span>Complaints, fire, quail, Miriam's leprosy, the spy narrative (Num 13–14). Ten spies see themselves through the Etic gaze. Caleb and Joshua maintain Emic covenant identity. The majority report wins; the generation loses the land.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">Num 16–19</span><div class="outline-text"><strong>Further Rebellion and Institutional Crisis — 제도적 위기</strong><span>Korah's revolt challenges Moses and Aaron's authority. Aaron's rod blossoms — divine confirmation. The red heifer ritual (Num 19) — a purification rite whose logic exceeds human reasoning, requiring trust beyond understanding.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">Num 20–25</span><div class="outline-text"><strong>Transition and Threats — 전환과 장애물</strong><span>Moses excluded from the land (Num 20:12). Bronze serpent (Num 21): crisis provision pointing forward to Christ (John 3:14–15). Balaam oracles (Num 22–24): a foreign prophet forced to bless what he came to curse. Baal-Peor apostasy (Num 25).</span></div></li>
+    <li class="outline-item"><span class="outline-ref">Num 26–36</span><div class="outline-text"><strong>New Generation Prepared — 새 세대 준비</strong><span>Second census (601,730 — nearly identical to the first). Zelophehad's daughters secure inheritance rights (Num 27:1–11). Joshua appointed. Land allotment planned. The promise has not changed; a new generation inherits it.</span></div></li>
+  </ul>
+</div>`,
+
+      themes: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> Key Themes</div>
+<div class="theme-grid">
+  <div class="theme-card"><h4>God's Faithfulness vs. Human Waywardness</h4><div class="ko-label">하나님의 신실하심 vs. 인간의 고집스러움</div><p>Israel's heart "repeatedly longed for Egypt" — Egypt represents security through oppression; wilderness represents freedom through vulnerability. Yet God's promise outlives every generation's failure. The covenant indicative remains even when the covenant imperative collapses.</p></div>
+  <div class="theme-card blue"><h4>Wilderness as ◉ Transitional Formation Space</h4><div class="ko-label">광야 체류 — 경계적 변화</div><p>The wilderness is neither punishment alone (○ EXILE) nor paradise (● HOME) — it is the crucible of covenant identity. Dual purpose: negative (judgment for rebellious generation) and positive (formation for new generation). Both simultaneously in the same space.</p></div>
+  <div class="theme-card crimson"><h4>The Caleb Principle — ⚡ KAIROS and Minority Trust</h4><div class="ko-label">갈렙의 원칙 — 문턱에서의 결단</div><p>The ten spies made a spatial error: <em>Etic capture</em> — seeing themselves through the enemy's diminishing gaze rather than through their covenant identity. "To ourselves we seemed like grasshoppers, and so we seemed to them." Caleb maintained → TOWARD motion at the decisive ⚡ KAIROS.</p></div>
+  <div class="theme-card olive"><h4>New Generation and Covenant Renewal</h4><div class="ko-label">새로운 세대와 언약 갱신</div><p>The second census (Num 26: 601,730) mirrors the first (Num 1: 603,550). Nearly identical numbers across a condemned generation's death. The promise does not die with the generation that failed to claim it. God counts again. The covenant continues.</p></div>
+  <div class="theme-card purple"><h4>Divine Guidance in Motion</h4><div class="ko-label">이동 중의 신적 인도</div><p>Cloud and fire, the Ark, the Tabernacle — God's presence is mobile, wilderness-specific, and directionally oriented → TOWARD Canaan. The Tabernacle moves with the people. God accompanies, not just awaits.</p></div>
+</div>
+<div class="card" style="margin-top:1.3rem;">
+  <div class="card-title">Bronze Serpent — Typological Bridge (Num 21 → John 3:14–15)</div>
+  <blockquote>"Just as Moses lifted up the snake in the wilderness, so the Son of Man must be lifted up, that everyone who believes may have eternal life in him." — John 3:14–15<cite>// Transitional Interpretive Proposal — canonical bridge from Transitional Space, Row 6 Rule applies</cite></blockquote>
+  <p>The typological movement: bronze serpent (physical healing, active looking) → Christ on cross (spiritual healing, active faith). Looking toward the provision, not away from the problem, is the motion of salvation in both cases.</p>
+</div>`,
+
+      scholars: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> Five Scholars — Forest Layer</div>
+<div class="scholar-grid">
+  <div class="scholar-card"><div class="scholar-name">John Collins</div><div class="scholar-role">Historical-Critical</div><p>Numbers presents theodicy — why did Israel wander 40 years? The narrative vindicates God's justice while acknowledging tragic consequences of unbelief. Different tradition layers (J, E, P) are detectable, but the canonical form creates coherent tragic-redemptive arc.</p></div>
+  <div class="scholar-card"><div class="scholar-name">Brevard Childs</div><div class="scholar-role">Canonical Criticism</div><p>Five-part structure as theological progression: Organization → Rebellion → Wandering → Threats → Renewal. Census = theological statement that God knows, counts, and organizes covenant people. The canonical function of the spy narrative is clear: catastrophic consequences of failure to trust at the decisive threshold.</p></div>
+  <div class="scholar-card"><div class="scholar-name">Walter Brueggemann</div><div class="scholar-role">Rhetorical / Social</div><p>The complaint narratives reveal "enslaved imagination." Israel longs for Egypt because Egypt's security was predictable. Wilderness requires trusting in a provision that cannot be hoarded (manna), following a cloud that cannot be controlled. God's pedagogy: liberating the imagination from imperial economics.</p></div>
+  <div class="scholar-card"><div class="scholar-name">Bernhard Anderson</div><div class="scholar-role">Tradition-Historical</div><p>The wilderness traditions reflect multiple liturgical communities preserving formative memories. The wilderness is not merely historical event but ongoing theological paradigm — a recurring pattern in Israel's relationship with God that every BRIDGE condition can be read through.</p></div>
+  <div class="scholar-card"><div class="scholar-name">Michael Coogan</div><div class="scholar-role">Literary Analysis</div><p>Reads Numbers as dramatic narrative: Act 1 (Exposition: Num 1–10), Act 2 (Climax: Kadesh-Barnea, Num 13–14), Act 3 (Falling Action), Act 4 (Complications), Act 5 (Resolution: new generation). Despite diverse sources, the final form creates coherent tragic-redemptive arc.</p></div>
+</div>`,
+
+      formation: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> Formation Layer — v6.2</div>
+<div class="card">
+  <div class="card-title">The Spy Narrative as KAIROS Training</div>
+  <p>Kadesh-Barnea (Num 13–14) is the paradigmatic case study for ⚡ KAIROS discernment. The ten spies' <em>Etic capture</em>: adopting the enemy's perspective on themselves and reporting it as objective reality. Formation practice: <em>What voices am I allowing to name my position? Whose gaze am I trusting to locate me?</em></p>
+</div>
+<div class="card">
+  <div class="card-title">Zelophehad's Daughters — Justice Expanding the Covenant</div>
+  <p>Five daughters bring their BRIDGE condition to Moses; Moses brings it to God; God expands the law (Num 27:1–11). This is covenant justice in motion: structural arrangements that were freezing people without possibility of movement are named before God, and the law changes.</p>
+  <p>Formation question: What institutional arrangements are currently freezing people in ◉ BRIDGE without possibility of movement? Who is bringing their case, and to whom?</p>
+</div>
+<div class="card">
+  <div class="card-title">Two Censuses — God Counts Again</div>
+  <p>The second census (Num 26) is theological declaration: the same God who counted a condemned generation now counts a new generation. The promise is not diminished by the failure — it waits, persistent, for those who will receive it.</p>
+  <p><em>Future Self for communities in ◉ BRIDGE:</em> You are becoming people whom God is counting again, preparing again, and sending again.</p>
+</div>`
+    },
+
+    ko: {
+      overview: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> 책 개요</div>
+<div class="card">
+  <p>민수기는 출애굽기–레위기의 시내산 가르침과 신명기의 언약 갱신을 연결합니다. 이 책은 <strong>두 번의 인구조사, 한 세대의 심판, 사십 년의 광야, 그리고 하나의 새로운 시작</strong>에 관한 이야기입니다. 히브리어 제목 <em>베미드바르</em> — "광야에서" — 는 이 책의 공간 신학을 정확히 명명합니다: 이 기간 동안 이스라엘의 전체 존재는 ◉ 전환적 공간이며, 광야는 언약적 정체성이 형성되거나 파괴되는 곳입니다.</p>
+  <p>이 책의 극적 구조는 단 하나의 카이로스 순간 — 가데스-바네아의 정탐꾼 서사(민 13–14장) — 을 중심으로 전환됩니다. 그 이전의 모든 것은 준비이며; 그 이후의 모든 것은 결과와 갱신입니다. 두 번의 인구조사(민 1장과 26장)가 이 호弧를 구성합니다: 같은 숫자, 다른 사람들. 하나님의 신실하심은 한 세대의 실패를 초월합니다.</p>
+  <blockquote>"광야는 형벌만의 공간도 아니고 낙원도 아닙니다 — 그것은 시험, 공급, 그리고 실패를 통해 언약적 정체성이 형성되는 도가니입니다."<cite>// v6.2 형성 층위 — ◉ 전환적 형성 공간으로서의 광야</cite></blockquote>
+</div>
+<div class="card">
+  <div class="card-title">민수기의 변증법</div>
+  <div class="flow-row">
+    <span class="fn home">● 시내산</span><span class="fa">→</span>
+    <span class="fn bridge">◉ 전환 (광야)</span><span class="fa">⚡</span>
+    <span class="fn exile">○ 심판 (민 14)</span><span class="fa">→</span>
+    <span class="fn kairos">⚡ 새 세대 (민 26)</span><span class="fa">→</span>
+    <span class="fn home">→ 가나안</span>
+  </div>
+  <p>핵심 변증법: <strong>하나님의 신실하심 대 인간의 고집스러움</strong>. 언약의 직설법 — "나는 너희 하나님 여호와이니라" — 은 언약의 명령법 — "신뢰하고 순종하라" — 이 반복적으로 실패하는 중에도 변함없이 유지됩니다. 민수기는 그 실패를 숨기지 않습니다; 그것을 하나님의 신실하심이 가장 가시화되는 바로 그 토대로 서술합니다.</p>
+</div>`,
+
+      structure: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> 구조 및 개요</div>
+<div class="card">
+  <div class="card-title">광야 여정의 5단계</div>
+  <ul class="outline-list">
+    <li class="outline-item"><span class="outline-ref">민수기 1–10</span><div class="outline-text"><strong>이스라엘의 조직화 — Israel Organized at Sinai</strong><span>첫 번째 인구조사(603,550명), 성막 주위의 진 배치, 레위인의 직무 배정, 은 나팔, 구름 기둥의 인도. 하나님은 보내시기 전에 조직하십니다. 공동체가 계수됩니다 — 하나님이 언약 백성을 세십니다.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">민수기 11–15</span><div class="outline-text"><strong>불순종과 거부 — Rebellion and Rejection ⚡</strong><div class="kairos-marker">⚡ 카이로스 — 가데스-바네아: 이 책 전체의 결정적 문턱 순간</div><span>원망, 불, 메추라기, 미리암의 나병, 정탐꾼 서사(민 13–14). 열 명의 정탐꾼은 자신들을 에틱(etic)의 시선으로 봅니다. 갈렙과 여호수아는 에믹(emic) 언약 정체성을 유지합니다. 다수파의 보고가 이기고, 그 세대는 땅을 잃습니다.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">민수기 16–19</span><div class="outline-text"><strong>제도적 위기 — Institutional Crisis</strong><span>고라의 반역이 모세와 아론의 권위에 도전합니다. 아론의 지팡이가 싹을 냄 — 신적 확증. 붉은 암송아지 의례(민 19) — 인간의 이해를 초월하는 정결 의식으로, 이해를 넘어선 신뢰를 요구합니다.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">민수기 20–25</span><div class="outline-text"><strong>전환과 장애물 — Transition and Threats</strong><span>모세가 땅에서 제외됨(민 20:12). 놋뱀(민 21): 그리스도를 예표하는 위기 중 공급(요 3:14–15). 발람 신탁(민 22–24): 저주하러 왔으나 축복하도록 강요된 이방 예언자. 바알-브올 배교(민 25).</span></div></li>
+    <li class="outline-item"><span class="outline-ref">민수기 26–36</span><div class="outline-text"><strong>새 세대 준비 — New Generation Prepared</strong><span>두 번째 인구조사(601,730명 — 첫 번째와 거의 동일). 슬로브핫의 딸들이 상속권을 확보합니다(민 27:1–11). 여호수아 임명. 땅 분배 계획. 약속은 변하지 않았습니다; 새로운 세대가 그것을 물려받습니다.</span></div></li>
+  </ul>
+</div>`,
+
+      themes: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> 주요 주제</div>
+<div class="theme-grid">
+  <div class="theme-card"><h4>하나님의 신실하심 대 인간의 고집스러움</h4><div class="ko-label">God's Faithfulness vs. Human Waywardness</div><p>이스라엘의 마음은 "거듭 이집트를 갈망"했습니다 — 이집트는 억압을 통한 안전을 상징하고; 광야는 취약함을 통한 자유를 상징합니다. 그러나 하나님의 약속은 모든 세대의 실패를 초월합니다. 언약의 명령법이 붕괴될 때도 언약의 직설법은 유지됩니다.</p></div>
+  <div class="theme-card blue"><h4>◉ 전환적 형성 공간으로서의 광야</h4><div class="ko-label">Wilderness as Liminal Formation Space</div><p>광야는 형벌만의 공간(○ 유배)도 낙원(● 집)도 아닙니다 — 언약적 정체성의 도가니입니다. 이중 목적: 부정적(반역한 세대에 대한 심판)이자 긍정적(새 세대를 위한 형성). 동일한 공간에서 동시에 작동합니다.</p></div>
+  <div class="theme-card crimson"><h4>갈렙의 원칙 — ⚡ 카이로스와 소수의 신뢰</h4><div class="ko-label">The Caleb Principle — KAIROS and Minority Trust</div><p>열 명의 정탐꾼은 공간적 오류를 범했습니다: <em>에틱 포착(Etic capture)</em> — 자신들을 언약 정체성이 아닌 적의 시선으로 본 것입니다. "우리는 스스로 보기에도 메뚜기 같으니 그들의 보기에도 그와 같았을 것이니라." 갈렙은 결정적 ⚡ 카이로스에서 → 향함의 운동을 유지했습니다.</p></div>
+  <div class="theme-card olive"><h4>새로운 세대와 언약 갱신</h4><div class="ko-label">New Generation and Covenant Renewal</div><p>두 번째 인구조사(민 26: 601,730명)는 첫 번째(민 1: 603,550명)를 반영합니다. 심판받은 세대의 죽음을 넘어 거의 동일한 숫자. 약속은 그것을 받으려 하지 않았던 세대와 함께 죽지 않습니다. 하나님이 다시 세십니다. 언약은 계속됩니다.</p></div>
+  <div class="theme-card purple"><h4>이동 중의 신적 인도</h4><div class="ko-label">Divine Guidance in Motion</div><p>구름 기둥과 불 기둥, 언약궤, 성막 — 하나님의 임재는 이동 가능하고, 광야에 특화되어 있으며, → 가나안을 향해 방향 지어져 있습니다. 성막은 백성과 함께 이동합니다. 하나님은 기다리시는 것이 아니라 동행하십니다.</p></div>
+</div>
+<div class="card" style="margin-top:1.3rem;">
+  <div class="card-title">놋뱀 — 예표론적 다리 (민 21 → 요 3:14–15)</div>
+  <blockquote>"모세가 광야에서 뱀을 든 것 같이 인자도 들려야 하리니 이는 그를 믿는 자마다 영생을 얻게 하려 하심이니라." — 요한복음 3:14–15<cite>// 전환적 해석 제안 — 전환적 공간에서 구축된 정경적 다리, 6행 규칙 적용</cite></blockquote>
+  <p>예표론적 운동: 놋뱀(육체적 치유, 능동적 바라봄) → 십자가에 달리신 그리스도(영적 치유, 능동적 믿음). 문제에서 눈을 돌리는 것이 아니라 공급을 향해 바라보는 것이 두 경우 모두에서 구원의 운동입니다.</p>
+</div>`,
+
+      scholars: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> 다섯 학자 — 숲(Forest) 층위</div>
+<div class="scholar-grid">
+  <div class="scholar-card"><div class="scholar-name">존 콜린스 (John Collins)</div><div class="scholar-role">역사비평</div><p>민수기는 신정론(神正論)을 제시합니다 — 왜 이스라엘은 40년을 방랑했는가? 이 서사는 불신앙의 비극적 결과를 인정하면서 하나님의 공의를 옹호합니다. 다양한 전승 층위(J, E, P)가 감지되지만, 최종 정경 형태는 일관된 비극적-구속적 호弧를 만들어냅니다.</p></div>
+  <div class="scholar-card"><div class="scholar-name">브레바드 차일즈 (Brevard Childs)</div><div class="scholar-role">정경비평</div><p>5부 구조를 신학적 진행으로 봅니다: 조직화 → 반역 → 방랑 → 위협 → 갱신. 인구조사 = 하나님이 언약 백성을 아시고, 세시고, 조직하신다는 신학적 선언. 정탐꾼 서사의 정경적 기능은 전승사와 무관하게 명확합니다: 결정적 문턱에서의 신뢰 실패의 참담한 결과.</p></div>
+  <div class="scholar-card"><div class="scholar-name">월터 브루거만 (Walter Brueggemann)</div><div class="scholar-role">수사학 / 사회 비평</div><p>원망 서사들은 "노예화된 상상력"을 드러냅니다. 이스라엘이 이집트를 갈망하는 것은 이집트의 안전이 예측 가능했기 때문입니다. 광야는 저장할 수 없는 공급(만나), 통제할 수 없는 구름을 신뢰하는 것을 요구합니다. 하나님의 교육법: 제국의 경제학으로부터 상상력을 해방시키는 것.</p></div>
+  <div class="scholar-card"><div class="scholar-name">버나드 앤더슨 (Bernhard Anderson)</div><div class="scholar-role">전승사</div><p>광야 전승들은 형성적 기억을 보존한 여러 예전 공동체를 반영합니다. 광야는 단순한 역사적 사건이 아니라 지속적인 신학적 패러다임 — 하나님과 이스라엘의 관계에서 반복되는 패턴으로 모든 전환 공간 상황을 통해 읽을 수 있습니다.</p></div>
+  <div class="scholar-card"><div class="scholar-name">마이클 쿠건 (Michael Coogan)</div><div class="scholar-role">문학적 분석</div><p>민수기를 드라마적 서사로 읽습니다: 1막(도입부: 민 1–10), 2막(절정: 가데스-바네아, 민 13–14), 3막(하강 운동), 4막(복잡화), 5막(해결: 새 세대). 다양한 자료에도 불구하고 최종 형태는 일관된 비극적-구속적 호弧를 만들어냅니다.</p></div>
+</div>`,
+
+      formation: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> 형성 층위 — v6.2</div>
+<div class="card">
+  <div class="card-title">카이로스 훈련으로서의 정탐꾼 서사</div>
+  <p>가데스-바네아(민 13–14)는 ⚡ 카이로스 분별을 위한 패러다임적 사례 연구입니다. 열 정탐꾼의 <em>에틱 포착(Etic capture)</em>: 적의 관점을 자신들에게 채택하여 그것을 객관적 실재로 보고하는 것. 형성 실천: <em>나는 나의 위치를 규정하도록 어떤 목소리들을 허용하고 있습니까? 나는 누구의 시선을 신뢰하여 나 자신을 위치 지웁니까?</em></p>
+</div>
+<div class="card">
+  <div class="card-title">슬로브핫의 딸들 — 언약을 확장하는 정의</div>
+  <p>다섯 딸이 자신들의 전환 공간 상황을 모세에게 가져옵니다; 모세는 그것을 하나님께 가져갑니다; 하나님이 법을 확장하십니다(민 27:1–11). 이것이 운동 중인 언약적 정의입니다: 사람들을 움직임의 가능성 없이 정체시키던 구조적 장치가 하나님 앞에 명명되고, 율법이 변화합니다.</p>
+  <p>형성 질문: 현재 어떤 제도적 장치들이 사람들을 ◉ 전환 공간에서 움직임의 가능성 없이 정체시키고 있습니까? 누가 자신의 사례를 가져오고 있으며, 누구에게 가져가고 있습니까?</p>
+</div>
+<div class="card">
+  <div class="card-title">두 번의 인구조사 — 하나님이 다시 세신다</div>
+  <p>두 번째 인구조사(민 26)는 신학적 선언입니다: 심판받은 세대를 세셨던 동일한 하나님이 이제 새 세대를 세십니다. 약속은 실패로 인해 감소되지 않습니다 — 그것을 받을 사람들을 위해 끈질기게 기다립니다.</p>
+  <p><em>◉ 전환 공간에 있는 공동체를 위한 미래 자아(Future Self):</em> 당신은 하나님이 다시 세시고, 다시 준비시키시며, 다시 보내시는 사람들이 되어가고 있습니다.</p>
+</div>`
+    }
+  },
+
+  deu: {
+    stats: ["34","959","23,202","3"],
+    en: {
+      overview: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> Book Overview</div>
+<div class="card">
+  <p>Deuteronomy is the book of the <strong>decisive threshold</strong> — the KAIROS address of the entire Pentateuch. Structured as three farewell speeches of Moses on the Plains of Moab, it compresses forty years of wilderness formation into the space of one day, one mountain, one crossing. Moses knows he will not enter the land. He also knows that his faithfulness does not require it. He speaks anyway — with urgency, with love, with the full weight of covenant memory.</p>
+  <p>The Hebrew title <em>Debarim</em> — "Words" — signals that this is fundamentally a book of <strong>address</strong>. God speaks through Moses; Moses speaks to a generation born in the wilderness who never saw Egypt. Memory must be transmitted, because covenant identity depends on it. "Remember" (זָכַר, zakar) appears more than 14 times.</p>
+  <blockquote>"Hear, O Israel: The LORD our God, the LORD is one. You shall love the LORD your God with all your heart and with all your soul and with all your might." — Deuteronomy 6:4–5<cite>// The Shema — the covenant's center of gravity; all law radiates outward from this single command</cite></blockquote>
+</div>
+<div class="card">
+  <div class="card-title">The Moab Threshold — Final ◉ BRIDGE Before Entry</div>
+  <div class="flow-row">
+    <span class="fn exile">○ Egypt (oppression)</span><span class="fa">→</span>
+    <span class="fn bridge">◉ Wilderness</span><span class="fa">→</span>
+    <span class="fn kairos">⚡ Moab: decision</span><span class="fa">→</span>
+    <span class="fn home">● Canaan</span>
+  </div>
+  <p>Moab is the final deterritorialized moment before reterritorialization. Deuteronomy's urgent question: <em>How will you enter? Covenantally or imperially?</em> The law is not a burden imposed at the threshold — it is the architecture of a different kind of community from what Egypt was.</p>
+</div>`,
+
+      structure: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> Structure — Three Speeches</div>
+<div class="card">
+  <div class="card-title">Ancient Near Eastern Treaty Form (Collins)</div>
+  <p>Deuteronomy follows the structure of Late Bronze Age Hittite vassal treaties: Historical Prologue (Deut 1–4), Stipulations (Deut 5–26), Blessings/Curses (Deut 27–28), Covenant Ceremony (Deut 29–30), Succession (Deut 31–34). YHWH = Divine Suzerain; Israel = covenant vassal. The form itself is a theological claim: this is not a social contract but a sovereign-vassal relationship initiated by grace.</p>
+  <ul class="outline-list">
+    <li class="outline-item"><span class="outline-ref">Deut 1–4</span><div class="outline-text"><strong>First Speech — Learning from History — 역사로부터 배우기</strong><span>Recollection of the wilderness journey from Horeb to Moab. Lessons from Kadesh-Barnea. Memory as pedagogy: you must remember what you did not experience, because your covenant identity depends on it.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">Deut 5–26</span><div class="outline-text"><strong>Second Speech — Explaining God's Law — 하나님의 율법 설명하기</strong><span>Ten Commandments, Shema (Deut 6:4–9), comprehensive law code as exposition of the Decalogue. Deut 5–11: Love YHWH. Deut 12–26: the social, economic, and civic life of Israel as concrete embodiment of love. The law IS the Shema made tangible.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">Deut 27–28</span><div class="outline-text"><strong>Covenant Ceremony — 언약 예식</strong><span>Blessings on Gerizim, curses on Ebal — the covenant's spatial and liturgical ratification. The people stand literally between two mountains — in the ◉ BRIDGE between blessing and curse. The covenant is sealed in Transitional Space.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">Deut 29–30</span><div class="outline-text"><strong>Third Speech — Covenant Renewal — 언약 갱신하기 ⚡</strong><div class="kairos-marker">⚡ KAIROS — The Two Ways (Deut 30:15–20): the governing spatial moral structure of the entire book</div><span>The Moab covenant. "I have set before you today life and good, death and evil... Choose life." The most explicit KAIROS in Torah — a binary irreversible choice delivered from ◉ BRIDGE.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">Deut 31–34</span><div class="outline-text"><strong>Appendices — 부록</strong><span>Moses' farewell charges, Song of Moses (Deut 32), Blessing of Moses (Deut 33), Moses' death on Nebo (Deut 34). The Torah ends at the threshold, not the arrival. The crossing belongs to Joshua — and to every generation since.</span></div></li>
+  </ul>
+</div>`,
+
+      themes: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> Key Themes</div>
+<div class="theme-grid">
+  <div class="theme-card"><h4>Love of God — 하나님 사랑</h4><div class="ko-label">שְׁמַע יִשְׂרָאֵל — The Shema</div><p>Covenant identity defined not by ethnicity or geography but by total-self love of YHWH. "Hear" implies obedience — not merely intellectual reception. All law in chapters 12–26 is the Shema made concrete in social, economic, and civic life.</p></div>
+  <div class="theme-card blue"><h4>Memory as Formation — 기억의 형성</h4><div class="ko-label">זָכַר (zakar) — Remember (14+ times)</div><p>"Remember that you were slaves in Egypt" — the foundation of all social ethics. Communities that forget Egypt forget why justice matters. Memory is not nostalgia; it is identity maintenance in ◉ BRIDGE. You are who you remember being.</p></div>
+  <div class="theme-card crimson"><h4>The Two Ways — 두 길 ⚡</h4><div class="ko-label">Deut 30:15–20 — KAIROS of the Book</div><p>Life/blessing (→ TOWARD God) vs. death/curse (← AWAY from God). The governing spatial moral structure of Deuteronomy. "Choose life" is not a plea — it is a command, and it is possible. The KAIROS is real; the ◉ BRIDGE is crossable.</p></div>
+  <div class="theme-card olive"><h4>Justice and the Radical King Law</h4><div class="ko-label">Deut 15 + 17 — Power Accountable to Covenant</div><p>Year of Release (Deut 15): debts cancelled every seven years. "There shall be no poor among you" — not a prediction but a command. The King Law (Deut 17): no multiplying horses, wives, or gold. Power that cannot accumulate cannot oppress. Prevents the re-creation of Egypt inside Canaan.</p></div>
+  <div class="theme-card purple"><h4>Prophetic Succession — 예언적 계승</h4><div class="ko-label">Deut 18:15 — The Prophet Like Moses</div><p>Moses → Joshua → "the prophet like Moses" (Deut 18:15). The covenant transmission across thresholds and generations. The covenant does not end when Moses dies at Nebo — it continues through every leader who stands at the threshold with the community.</p></div>
+</div>`,
+
+      scholars: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> Five Scholars — Forest Layer</div>
+<div class="scholar-grid">
+  <div class="scholar-card"><div class="scholar-name">John Collins</div><div class="scholar-role">Historical-Critical</div><p>Dates Deuteronomy's core to the 7th century BCE (Josianic reform, 621 BCE) with exilic/post-exilic editing. The ANE vassal treaty form provides the literary structure. Deuteronomy is creative reinterpretation of covenant law for a new historical moment, not mere repetition.</p></div>
+  <div class="scholar-card"><div class="scholar-name">Brevard Childs</div><div class="scholar-role">Canonical Criticism</div><p>Deuteronomy is Torah's climax and Scripture's interpretive center. It ends the Pentateuch, begins the Deuteronomistic History (Joshua–Kings), and shapes the prophetic tradition. Historical recital + legal repetition creates pedagogy: memory → gratitude → obedience. Grace precedes obligation.</p></div>
+  <div class="scholar-card"><div class="scholar-name">Walter Brueggemann</div><div class="scholar-role">Rhetorical / Prophetic</div><p>Deuteronomy is persuasive preaching — Moses as pastor-teacher. The Shema (Deut 6:5) expands immediately to love of neighbor (the whole law corpus of Deut 12–26). "You cannot love YHWH while exploiting the poor, ignoring the widow, or mistreating the alien." Jesus reads Deut 6:5 and Lev 19:18 together as one command.</p></div>
+  <div class="scholar-card"><div class="scholar-name">Bernhard Anderson</div><div class="scholar-role">Tradition-Historical</div><p>Deuteronomy reflects covenant renewal ceremony traditions rooted in periodic re-enactment of the Sinai event. The book's paraenetic style reflects liturgical usage — these speeches were re-performed, re-heard, and re-appropriated by successive generations as their own covenant moment.</p></div>
+  <div class="scholar-card"><div class="scholar-name">Michael Coogan</div><div class="scholar-role">Literary Analysis</div><p>Deuteronomy's rhetorical sophistication: repetition, direct address ("you" throughout), emotional appeals, sustained urgency. The three-sermon structure allows accumulation of covenant argument: history → law → choice. Each speech builds the urgency of the final KAIROS command.</p></div>
+</div>
+<div class="card" style="margin-top:1.3rem;">
+  <div class="card-title">Moses' Death at Nebo — The Incomplete Entry</div>
+  <blockquote>Deuteronomy ends at the threshold, not the arrival. Moses stands on Nebo, seeing Canaan but not entering. This is the constitutive posture of every interpreter: we stand in ◉ BRIDGE, seeing what we have not yet possessed, speaking to a generation that will cross where we cannot.<cite>// v6.2 Formation Layer — Moses as paradigm leader from Transitional Space</cite></blockquote>
+</div>`,
+
+      formation: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> Formation Layer — v6.2</div>
+<div class="card">
+  <div class="card-title">The Shema as Spatial-Relational Identity</div>
+  <p>The Shema defines Israel not by ethnicity or territory but by the direction of its love. "Hear, O Israel" is an orientation command: <em>turn your whole self → TOWARD YHWH.</em> Heart (will), soul (life-breath), strength (capacity) — every dimension of the person oriented → TOWARD.</p>
+  <p>The formation practice embedded in Deut 6:6–9 is spatially intentional: bind on your hand (action), set between your eyes (perception), write on your doorposts and gates (threshold marking). Covenant identity is inscribed at every ◉ BRIDGE — the hand that acts, the eyes that perceive, the doors you pass through daily.</p>
+</div>
+<div class="card">
+  <div class="card-title">Choose Life — ⚡ KAIROS Practice (Deut 30:15–20)</div>
+  <blockquote>"I have set before you today life and good, death and evil... Choose life so that you and your descendants may live, loving the LORD your God, obeying him, and holding fast to him." — Deuteronomy 30:15, 19–20<cite>// Not a prediction but a command; the choice is real and the BRIDGE is crossable</cite></blockquote>
+  <p>Formation invitation: <em>Name your present threshold. What is the choice between life and death at your specific BRIDGE moment? What does → TOWARD require of you today?</em></p>
+</div>
+<div class="card">
+  <div class="card-title">Future Self — Named in Deuteronomy 30</div>
+  <p>New WHERE: dwelling in the land of promise, no longer in wilderness or slavery. New WHO: people defined by love of God and neighbor. New WHAT: "loving the LORD your God, obeying him, and holding fast to him" — vocation as covenant fidelity in every social relationship.</p>
+  <p>Moses' Future Self: he does not enter. His faithfulness does not require it. He has named the choice, transmitted the memory, and handed the covenant to the next generation. <em>The preacher-teacher who cannot enter is not a failure — they are the paradigm of faithful BRIDGE leadership.</em></p>
+</div>`
+    },
+
+    ko: {
+      overview: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> 책 개요</div>
+<div class="card">
+  <p>신명기는 <strong>결정적 문턱</strong>의 책입니다 — 오경 전체의 카이로스적 말씀. 모압 평지에서 행한 모세의 세 편의 고별 설교로 구성되어 있으며, 40년의 광야 형성을 단 하루, 하나의 산, 하나의 건너감의 공간으로 압축합니다. 모세는 자신이 땅에 들어가지 못할 것을 알고 있습니다. 그러나 그의 신실함은 그것을 필요로 하지 않습니다. 그는 여전히 말합니다 — 긴박함으로, 사랑으로, 언약 기억의 전체 무게를 담아.</p>
+  <p>히브리어 제목 <em>데바림</em> — "말씀들" — 은 이 책이 근본적으로 <strong>부름의 말씀</strong>임을 신호합니다. 하나님이 모세를 통해 말씀하시고; 모세는 이집트를 본 적이 없는, 광야에서 태어난 세대에게 말합니다. 언약 정체성이 그것에 달려 있기 때문에 기억은 전달되어야 합니다. "기억하라"(זָכַר, 자카르)는 14번 이상 나타납니다.</p>
+  <blockquote>"이스라엘아 들으라 우리 하나님 여호와는 오직 유일한 여호와이시니 너는 마음을 다하고 뜻을 다하고 힘을 다하여 네 하나님 여호와를 사랑하라." — 신명기 6:4–5<cite>// 쉐마 — 언약의 중심축; 모든 율법이 이 단일 명령으로부터 밖을 향해 방사됩니다</cite></blockquote>
+</div>
+<div class="card">
+  <div class="card-title">모압 문턱 — 입성 전 마지막 ◉ 전환 공간</div>
+  <div class="flow-row">
+    <span class="fn exile">○ 이집트 (억압)</span><span class="fa">→</span>
+    <span class="fn bridge">◉ 광야</span><span class="fa">→</span>
+    <span class="fn kairos">⚡ 모압: 결단</span><span class="fa">→</span>
+    <span class="fn home">● 가나안</span>
+  </div>
+  <p>모압은 재영토화 이전의 마지막 탈영토화 순간입니다. 신명기의 긴박한 질문: <em>당신은 어떻게 들어갈 것입니까? 언약적으로 아니면 제국적으로?</em> 율법은 문턱에서 부과된 부담이 아니라 — 이집트와 다른 종류의 공동체를 위한 건축 설계도입니다.</p>
+</div>`,
+
+      structure: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> 구조 — 세 편의 설교</div>
+<div class="card">
+  <div class="card-title">고대 근동 조약 형식 (콜린스)</div>
+  <p>신명기는 후기 청동기 시대 히타이트 봉신 조약 구조를 따릅니다: 역사적 서문(신 1–4), 조항(신 5–26), 축복/저주(신 27–28), 언약 예식(신 29–30), 계승(신 31–34). 여호와 = 신적 종주; 이스라엘 = 언약 봉신. 형식 자체가 신학적 주장입니다: 이것은 사회적 계약이 아니라 은혜로 시작된 주권자-봉신 관계입니다.</p>
+  <ul class="outline-list">
+    <li class="outline-item"><span class="outline-ref">신명기 1–4</span><div class="outline-text"><strong>첫 번째 설교 — 역사로부터 배우기</strong><span>호렙에서 모압까지의 광야 여정 회상. 가데스-바네아의 교훈들. 기억을 통한 교육법: 당신이 경험하지 않은 것을 기억해야 합니다, 왜냐하면 언약 정체성이 그것에 달려 있기 때문입니다.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">신명기 5–26</span><div class="outline-text"><strong>두 번째 설교 — 하나님의 율법 설명하기</strong><span>십계명, 쉐마(신 6:4–9), 십계명의 해설로서의 포괄적 법전. 신 5–11장: 여호와를 사랑하라. 신 12–26장: 사랑의 구체적 구현으로서의 이스라엘의 사회적, 경제적, 시민적 삶. 율법은 곧 가시화된 쉐마입니다.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">신명기 27–28</span><div class="outline-text"><strong>언약 예식 — Covenant Ceremony</strong><span>그리심 산의 축복, 에발 산의 저주 — 언약의 공간적·예전적 비준. 백성은 말 그대로 두 산 사이에 섭니다 — 축복과 저주 사이의 ◉ 전환 공간 안에서. 언약은 전환적 공간에서 봉인됩니다.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">신명기 29–30</span><div class="outline-text"><strong>세 번째 설교 — 언약 갱신하기 ⚡</strong><div class="kairos-marker">⚡ 카이로스 — 두 길 (신 30:15–20): 이 책 전체의 지배적 공간 도덕 구조</div><span>모압 언약. "보라 내가 오늘 생명과 복과 사망과 화를 네 앞에 두었나니... 생명을 택하라." 토라에서 가장 명시적인 카이로스 — ◉ 전환 공간에서 전달된 이분법적 돌이킬 수 없는 선택.</span></div></li>
+    <li class="outline-item"><span class="outline-ref">신명기 31–34</span><div class="outline-text"><strong>부록 — Appendices</strong><span>모세의 고별 명령들, 모세의 노래(신 32), 모세의 축복(신 33), 느보 산에서의 모세의 죽음(신 34). 토라는 도착이 아닌 문턱에서 끝납니다. 건너감은 여호수아에게, 그리고 그 이후 모든 세대에게 속합니다.</span></div></li>
+  </ul>
+</div>`,
+
+      themes: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> 주요 주제</div>
+<div class="theme-grid">
+  <div class="theme-card"><h4>하나님 사랑 — Love of God</h4><div class="ko-label">שְׁמַע יִשְׂרָאֵל — 쉐마</div><p>언약 정체성이 민족성이나 지리가 아니라 여호와를 향한 전인적 사랑으로 정의됩니다. "들으라"(שְׁמַע)는 순종을 의미합니다 — 단순한 지적 수용이 아닙니다. 12–26장의 모든 율법은 사회적, 경제적, 시민적 삶에서 구체화된 쉐마입니다.</p></div>
+  <div class="theme-card blue"><h4>기억의 형성 — Memory as Formation</h4><div class="ko-label">זָכַר (자카르) — 기억하라 (14회 이상)</div><p>"너는 애굽 땅에서 종 되었던 것을 기억하라" — 모든 사회 윤리의 토대. 이집트를 잊은 공동체는 왜 정의가 중요한지를 잊습니다. 기억은 향수가 아닙니다; ◉ 전환 공간에서의 정체성 유지입니다. 당신은 당신이 기억하는 존재입니다.</p></div>
+  <div class="theme-card crimson"><h4>두 길 — The Two Ways ⚡</h4><div class="ko-label">신 30:15–20 — 이 책의 카이로스</div><p>생명/복(→ 하나님을 향하여) 대 사망/화(← 하나님으로부터 멀리). 신명기의 지배적 공간 도덕 구조. "생명을 택하라"는 애원이 아닙니다 — 그것은 명령이며, 가능합니다. 카이로스는 실재하며; ◉ 전환 공간은 건널 수 있습니다.</p></div>
+  <div class="theme-card olive"><h4>정의와 급진적 왕법</h4><div class="ko-label">신 15 + 17 — 언약에 책임지는 권력</div><p>면제년(신 15): 7년마다 빚 탕감. "너희 중에 가난한 자가 없으리라" — 예측이 아니라 명령. 왕법(신 17): 말·아내·금의 증식 금지. 축적할 수 없는 권력은 억압할 수 없습니다. 가나안 안에서 이집트의 재창조를 막습니다.</p></div>
+  <div class="theme-card purple"><h4>예언적 계승 — Prophetic Succession</h4><div class="ko-label">신 18:15 — 모세와 같은 선지자</div><p>모세 → 여호수아 → "모세와 같은 선지자"(신 18:15). 문턱과 세대를 가로지르는 언약 전달. 언약은 모세가 느보 산에서 죽을 때 끝나지 않습니다 — 공동체와 함께 문턱에 서는 모든 지도자를 통해 계속됩니다.</p></div>
+</div>`,
+
+      scholars: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> 다섯 학자 — 숲(Forest) 층위</div>
+<div class="scholar-grid">
+  <div class="scholar-card"><div class="scholar-name">존 콜린스 (John Collins)</div><div class="scholar-role">역사비평</div><p>신명기의 핵심을 기원전 7세기(요시야 개혁, 기원전 621년)로 연대 설정하며 포로기/포로 후기 편집이 추가되었다고 봅니다. 고대 근동 봉신 조약 형식이 문학적 구조를 제공합니다. 신명기는 시내산 언약법의 단순한 반복이 아니라 새로운 역사적 순간을 위한 창의적 재해석입니다.</p></div>
+  <div class="scholar-card"><div class="scholar-name">브레바드 차일즈 (Brevard Childs)</div><div class="scholar-role">정경비평</div><p>신명기는 토라의 절정이자 성경의 해석학적 중심입니다. 오경을 마무리하고, 신명기 역사서(여호수아–열왕기)를 시작하며, 예언 전통을 형성합니다. 역사 암송 + 법적 반복 = 교육법: 기억 → 감사 → 순종. 은혜가 의무에 선행합니다.</p></div>
+  <div class="scholar-card"><div class="scholar-name">월터 브루거만 (Walter Brueggemann)</div><div class="scholar-role">수사학 / 예언 비평</div><p>신명기는 설득적 설교입니다 — 목사-교사로서의 모세. 쉐마(신 6:5)는 즉시 이웃 사랑으로 확장됩니다(신 12–26장 전체 법전). "가난한 자를 착취하고, 과부를 무시하고, 이방인을 학대하면서 여호와를 사랑할 수 없습니다." 예수는 신 6:5와 레 19:18을 하나의 명령으로 읽습니다.</p></div>
+  <div class="scholar-card"><div class="scholar-name">버나드 앤더슨 (Bernhard Anderson)</div><div class="scholar-role">전승사</div><p>신명기는 시내산 사건의 정기적 재연에 뿌리를 둔 언약 갱신 예식 전통을 반영합니다. 이 책의 권면적 문체는 예전적 사용을 반영합니다 — 이 설교들은 계속되는 세대들에 의해 자신들의 언약 순간으로 재공연되고, 재청취되며, 재전유되었습니다.</p></div>
+  <div class="scholar-card"><div class="scholar-name">마이클 쿠건 (Michael Coogan)</div><div class="scholar-role">문학적 분석</div><p>신명기의 수사학적 정교함: 반복, 직접 화법("당신"이 전체에 걸쳐 유지됨), 감정적 호소, 지속되는 긴박감. 3편의 설교 구조는 언약 논증의 축적을 허용합니다: 역사 → 율법 → 선택. 각 설교는 최종 카이로스 명령의 긴박감을 강화합니다.</p></div>
+</div>
+<div class="card" style="margin-top:1.3rem;">
+  <div class="card-title">느보 산에서의 모세의 죽음 — 미완의 입성</div>
+  <blockquote>신명기는 도착이 아닌 문턱에서 끝납니다. 모세는 느보 산에 서서 가나안을 바라보지만 들어가지 못합니다. 이것은 모든 해석자의 구성적 자세입니다: 우리는 ◉ 전환 공간에 서서, 아직 소유하지 못한 것을 바라보며, 우리가 건널 수 없는 곳을 건널 세대에게 말합니다.<cite>// v6.2 형성 층위 — 전환적 공간에서의 패러다임적 지도자로서의 모세</cite></blockquote>
+</div>`,
+
+      formation: `
+<div class="section-heading"><span class="section-heading-icon">◎</span> 형성 층위 — v6.2</div>
+<div class="card">
+  <div class="card-title">공간-관계적 정체성으로서의 쉐마</div>
+  <p>쉐마는 이스라엘을 민족성이나 영토가 아니라 사랑의 방향으로 정의합니다. "이스라엘아 들으라"는 방향 설정 명령입니다: <em>당신의 전 존재를 → 여호와를 향해 돌리라.</em> 마음(레브 — 의지), 뜻(네페쉬 — 생명 호흡), 힘(메오드 — 역량) — 인격의 모든 차원이 → 향함으로 방향 지어집니다.</p>
+  <p>신 6:6–9에 내포된 형성 실천은 공간적 의도성을 가집니다: 손에 매어 (행동), 미간에 두어 (지각), 문설주와 성문에 기록하라 (문턱 표시). 언약 정체성은 모든 ◉ 전환 공간에 새겨집니다 — 행동하는 손, 인식하는 눈, 매일 통과하는 문들.</p>
+</div>
+<div class="card">
+  <div class="card-title">생명을 택하라 — ⚡ 카이로스 실천 (신 30:15–20)</div>
+  <blockquote>"보라 내가 오늘 생명과 복과 사망과 화를 네 앞에 두었나니... 생명을 택하라 그리하면 너와 네 자손이 살고 네 하나님 여호와를 사랑하고 그의 말씀을 청종하며 또 그를 의지하라." — 신명기 30:15, 19–20<cite>// 예측이 아니라 명령; 선택은 실재하며 전환의 공간은 건널 수 있습니다</cite></blockquote>
+  <p>형성으로의 초대: <em>당신의 현재 문턱을 명명하십시오. 당신의 특정 전환 공간 순간에서 생명과 사망 사이의 선택은 무엇입니까? → 향함이 오늘 당신에게 요구하는 것은 무엇입니까?</em></p>
+</div>
+<div class="card">
+  <div class="card-title">미래 자아 — 신명기 30장에서 명명됨</div>
+  <p>새로운 어디(WHERE): 광야나 노예 상태가 아닌 약속의 땅에 거함. 새로운 누구(WHO): 하나님과 이웃 사랑으로 정의된 백성. 새로운 무엇(WHAT): "여호와를 사랑하고 그의 말씀을 청종하며 또 그를 의지하는 것" — 모든 사회적 관계에서 언약 신실함으로서의 소명.</p>
+  <p>모세의 미래 자아: 그는 들어가지 않습니다. 그의 신실함은 그것을 필요로 하지 않습니다. 그는 선택을 명명했고, 기억을 전달했으며, 언약을 다음 세대에게 넘겼습니다. <em>들어갈 수 없는 설교자-교사는 실패자가 아닙니다 — 그들은 신실한 전환 공간 지도력의 패러다임입니다.</em></p>
+</div>`
+    }
+  }
+};
+
+/* ═══════════════════════════════════════════════
+   QUIZ DATA (EN + KO)
+═══════════════════════════════════════════════ */
+const quizData = {
+  lev: {
+    en: [
+      { q:"What does the Hebrew title Wayyiqra (וַיִּקְרָא) mean — and why does it matter theologically?", opts:["\"Pertaining to the Levites\" — focusing on the priestly institution","\"And He Called\" — framing the entire book as divine address, grace preceding demand","\"The Law\" — signaling the legal character of the book","\"In the Wilderness\" — naming the geographical context of Sinai"], correct:1, exp:"The Hebrew title Wayyiqra means 'And He Called' — God speaks first. Holiness is not self-achieved but response to prior grace. The English/Latin title 'Leviticus' describes content; the Hebrew title names the theological relationship."},
+      { q:"In v6.2's 2×3 framework, what does the scapegoat sent into the wilderness (Lev 16) represent spatially?", opts:["● HOME — the community's return to original holiness","□ ANALYST — outside observation of the ritual","◉ BRIDGE — bearing the community's STUCK condition out into Transitional Space","○ EXILE — permanent displacement of Israel's sin"], correct:2, exp:"The scapegoat enters ◉ BRIDGE — Transitional Space. It mirrors the community's own condition, carrying the unresolved sin burden into the wilderness. The whole Day of Atonement is set in Transitional Space."},
+      { q:"Leviticus 19:33–34 commands Israel to treat the stranger (ger) as a native. What is the theological warrant given in the text itself?", opts:["Because foreigners are made in the image of God","Because the Levitical priests are mediators for all nations","Because Israel was strangers in Egypt — their own BRIDGE memory grounds the obligation","Because the Jubilee requires equality of all before the land"], correct:2, exp:"The text gives its own warrant: 'for you were strangers in the land of Egypt.' Israel's spatial memory of being the ger is the experiential ground of the command. Holiness is the concrete practice of making room at the threshold for others who are crossing."},
+      { q:"What does the Jubilee (Lev 25) prevent in v6.2's spatial theology?", opts:["Foreign nations from invading Israel's land","The priesthood from accumulating too much power","Permanent ownership of ◉ BRIDGE — ensuring no community can indefinitely control access","The Tabernacle from being rebuilt as a fixed temple"], correct:2, exp:"Jubilee is the most radical structural deterritorialization in Scripture. 'The land is mine; you are but aliens and tenants' (Lev 25:23). Every 50 years the land resets — no one can permanently own or control the ◉ BRIDGE."},
+      { q:"Which correctly identifies the two-part movement structure of Leviticus?", opts:["Lev 1–13: Priestly law → Lev 14–27: Narrative sections","Lev 1–16: Movement INWARD (approaching God through cult) → Lev 17–27: Movement OUTWARD (holy living in community)","Lev 1–7: Individual ethics → Lev 8–27: Community worship","Lev 1–16: Moses' laws → Lev 17–27: Aaron's laws"], correct:1, exp:"Coogan's concentric structure: movement inward (Lev 1–16: approaching God) with Day of Atonement (Lev 16) as climax, then movement outward (Lev 17–27: holy living in community). The center moves outward into the community's shared social life."},
+      { q:"God's climactic promise in Leviticus 26:12 uses what Hebrew word to describe divine movement?", opts:["שָׁכַן (shakan) — to dwell in a fixed place","יָשַׁב (yashav) — to sit enthroned","הִתְהַלַּכְתִּי (hithalakti) — I will walk about (mobile, dynamic presence)","עָמַד (amad) — to stand over as guardian"], correct:2, exp:"Hithalakti — 'I will walk among you' (not 'I will sit enthroned'). This is the theological climax of Leviticus: not a static deity in a fixed temple but a God who walks among a journeying people."},
+      { q:"In v6.2's Transitional Interpretive Protocol, the Christological reading of Leviticus (animal blood → Christ's blood) is classified as what kind of claim?", opts:["An Emic claim — what the original Levitical community understood","An Etic observation — what an outside observer notices","A Transitional canonical bridge built from between-the-Testaments space, following the Row 6 Rule","A Systematic Theology statement about atonement theory"], correct:2, exp:"Per v6.2's Row 6 Rule, canonical claims always sit in the Transitional column. The christological typology is a Transitional canonical bridge built from the position of interpreters who stand between the Testaments."}
+    ],
+    ko: [
+      { q:"히브리어 제목 와이크라(וַיִּקְרָא)는 무엇을 의미하며, 신학적으로 왜 중요합니까?", opts:["\"레위인들에게 속한 것\" — 제사장 제도에 초점을 둠","\"그가 부르시니라\" — 이 책 전체를 신적 부름의 말씀으로 규정하며, 요구에 앞선 은혜를 나타냄","\"율법\" — 이 책의 법적 성격을 신호함","\"광야에서\" — 시내산의 지리적 맥락을 명명함"], correct:1, exp:"히브리어 제목 와이크라는 '그가 부르시니라'를 의미합니다 — 하나님이 먼저 말씀하십니다. 거룩함은 스스로 획득하는 것이 아니라 선행하는 은혜에 대한 응답입니다. 영어/라틴어 제목은 내용을 묘사하지만, 히브리어 제목은 신학적 관계를 명명합니다."},
+      { q:"v6.2의 2×3 공간 틀에서, 광야로 보내지는 속죄 염소(레 16장)는 공간적으로 무엇을 나타냅니까?", opts:["● 집 — 공동체의 본래 거룩함으로의 귀환","□ 분석가 — 의례에 대한 외부적 관찰","◉ 전환 — 공동체의 정체된(STUCK) 상태를 전환적 공간으로 짊어지고 나감","○ 유배 — 이스라엘의 죄의 영구적 추방"], correct:2, exp:"속죄 염소는 ◉ 전환 공간으로 들어갑니다. 그것은 공동체 자신의 상태를 반영하며, 해결되지 않은 죄의 짐을 광야로 짊어지고 나갑니다. 속죄일 의례 전체가 전환적 공간에 설정되어 있습니다."},
+      { q:"레위기 19:33–34은 이스라엘에게 나그네(ger)를 본토인처럼 대하라고 명령합니다. 본문 자체에서 제시된 신학적 근거는 무엇입니까?", opts:["외국인도 하나님의 형상으로 만들어졌기 때문에","레위 제사장들이 모든 민족을 위한 중보자이기 때문에","이스라엘 자신도 이집트에서 나그네였기 때문에 — 그들 자신의 전환 공간 기억이 의무의 근거가 됨","희년이 땅 앞에서 모든 사람의 평등을 요구하기 때문에"], correct:2, exp:"본문은 자체적인 근거를 제시합니다: '너희도 애굽 땅에서 거류민이 되었었느니라.' 게르(나그네)였던 이스라엘의 공간적 기억이 이 명령의 경험적 토대입니다. 거룩함은 건너오는 다른 이들을 위해 문턱에서 공간을 만드는 구체적 실천입니다."},
+      { q:"v6.2의 공간 신학에서 희년(레 25장)은 무엇을 막습니까?", opts:["이방 나라들이 이스라엘의 땅을 침략하는 것","제사장직이 너무 많은 권력을 축적하는 것","◉ 전환 공간의 영구적 소유 — 어떤 공동체도 무기한으로 접근을 통제할 수 없게 함","성막이 고정된 성전으로 재건되는 것"], correct:2, exp:"희년은 성경에서 가장 급진적인 구조적 탈영토화입니다. '토지는 다 내 것임이니라 너희는 거류민이요 동거하는 자로서 나와 함께 있느니라'(레 25:23). 50년마다 땅이 재설정됩니다 — 아무도 ◉ 전환 공간을 영구적으로 소유하거나 통제할 수 없습니다."},
+      { q:"레위기의 2부 운동 구조를 올바르게 파악한 것은 무엇입니까?", opts:["레 1–13: 제사장 법 → 레 14–27: 서사 단락","레 1–16: 내향적 운동 (제의를 통해 하나님께 나아감) → 레 17–27: 외향적 운동 (공동체에서 거룩하게 살기)","레 1–7: 개인 윤리 → 레 8–27: 공동체 예배","레 1–16: 모세의 율법 → 레 17–27: 아론의 율법"], correct:1, exp:"쿠건의 동심원적 구조: 내향적 운동(레 1–16: 하나님께 나아감)이 속죄일(레 16)을 절정으로 하고, 이후 외향적 운동(레 17–27: 공동체에서 거룩하게 살기). 중심이 공동체의 공동 생활 안으로 밖을 향해 나아갑니다."},
+      { q:"레위기 26:12의 하나님의 절정적 약속에서 신적 운동을 묘사하는 히브리어 단어는 무엇입니까?", opts:["שָׁכַן (샤칸) — 고정된 장소에 거하다","יָשַׁב (야샤브) — 보좌에 앉다","הִתְהַלַּכְתִּי (히트할라크티) — 내가 거닐 것이다 (이동하는 역동적 임재)","עָמַד (아마드) — 수호자로서 위에 서다"], correct:2, exp:"히트할라크티 — '내가 너희 중에 행할 것이다' ('보좌에 앉는 것'이 아니라). 이것이 레위기의 신학적 절정입니다: 고정된 성전에 앉아 접근을 요구하는 하나님이 아니라 여정 중인 백성 가운데 거니시는 하나님."},
+      { q:"v6.2의 전환적 해석 규약에서, 레위기에 대한 기독론적 독법(동물의 피 → 그리스도의 피)은 어떤 유형의 주장으로 분류됩니까?", opts:["에믹 주장 — 원래 레위기 공동체가 이해한 것","에틱 관찰 — 외부 관찰자가 주목하는 것","전환적 정경적 다리 — 두 성약 사이의 공간에서 구축된 것, 6행 규칙 적용","속죄 이론에 대한 조직신학적 진술"], correct:2, exp:"v6.2의 6행 규칙에 따르면, 정경적 주장들은 항상 전환적 열에 위치합니다. 기독론적 예표론은 두 성약 사이에 서 있는 해석자들의 위치에서 구축된 전환적 정경적 다리입니다."}
+    ]
+  },
+  num: {
+    en: [
+      { q:"What does the Hebrew title Bemidbar (בְּמִדְבַּר) mean, and how does it differ theologically from the Greek title 'Arithmoi' (Numbers)?", opts:["Bemidbar = 'The Law'; Arithmoi = 'The Journey'","Bemidbar = 'In the Wilderness' (existential setting); Arithmoi = 'Numbers' (divine ordering). Synthesis: God orders while Israel journeys.","Bemidbar = 'With Moses'; Arithmoi = 'The Census'","Bemidbar = 'The Covenant'; Arithmoi = 'The People'"], correct:1, exp:"Hebrew Bemidbar ('In the Wilderness') emphasizes Israel's liminal existential state — the ◉ BRIDGE condition. Greek Arithmoi ('Numbers') reflects God's sovereign ordering. The synthesis: God orders (numbers) His people WHILE they journey (wilderness) from slavery to promise."},
+      { q:"What specific spatial error did the ten spies make at Kadesh-Barnea (Num 13–14) according to v6.2?", opts:["They exaggerated the size of the Canaanite cities","They failed to complete a full reconnaissance","Etic capture — they saw themselves through the enemy's gaze, not through their covenant identity","They disobeyed Moses' direct orders for the spy mission"], correct:2, exp:"'To ourselves we seemed like grasshoppers, and so we seemed to them' — the sequence is revealing. They adopted the Nephilim's Etic perspective on themselves. In v6.2: Etic capture — seeing yourself through the gaze of those who would diminish you."},
+      { q:"In v6.2 spatial theology, the wilderness of Numbers represents which position in the 2×3 field?", opts:["● HOME — a place of covenant safety and provision","○ EXILE — permanent punishment for Israel's sin","◉ BRIDGE — Transitional Space that is the primary zone of formation","□ ANALYST — a position of external observation"], correct:2, exp:"The wilderness is ◉ BRIDGE — Transitional Space. It is neither punishment alone (○ EXILE) nor paradise (● HOME). In v6.2, Transitional Space is the PRIMARY zone of human existence and divine encounter."},
+      { q:"What is the theological significance of the second census in Numbers 26 (601,730) compared to Numbers 1 (603,550)?", opts:["It shows Israel's military strength had increased","It demonstrates covenant continuity — God counts again; the promise outlives the failure","It proves the 40-year wandering didn't harm Israel's population","It marks the beginning of a new priestly administration"], correct:1, exp:"Nearly identical numbers across a condemned generation's death. God counts again — the same God, the same covenant, a new generation. Covenant continuity across generational failure is the book's central theological claim."},
+      { q:"The bronze serpent (Num 21:4–9) and John 3:14–15 together illustrate which v6.2 interpretive category?", opts:["An Emic claim — Numbers itself intends the christological meaning","A Transitional canonical bridge — typological correspondence from between-the-Testaments space","An Etic cultural analogy — noting surface similarity","A Row 6 Rule violation"], correct:1, exp:"Per v6.2's Row 6 Rule and Transitional Interpretive Protocol: the typological reading is a canonical bridge built from Transitional Space. Jesus himself makes the connection (John 3:14–15). This is not what Numbers' original audience heard; it is what the canonical community proposes."},
+      { q:"Zelophehad's daughters (Num 27:1–11) are significant in v6.2's justice framework because:", opts:["They were the first women allowed to serve as Levitical priests","Their case demonstrates that structural arrangements freezing people in BRIDGE can be addressed — and the covenant law can expand","They proved that inheritance law was already gender-equal in Israel","Their story prefigures NT inclusion of women in leadership"], correct:1, exp:"The daughters bring their BRIDGE condition to Moses, Moses brings it to God, and God expands the law. Covenant justice in motion: structural arrangements freezing people without possibility of movement are named before God, and the law changes."},
+      { q:"What does Brueggemann mean when he says the complaint narratives in Numbers reveal 'enslaved imagination'?", opts:["Israel was literally still enslaved","The complaints were invented by priestly redactors","Israel's longing for Egypt shows minds still shaped by imperial security — unable to imagine freedom without the predictability of oppression","The narrative proves Israel's faith had always been weak"], correct:2, exp:"Egypt represents security through oppression — predictable, controlled, comprehensible. Wilderness represents freedom through vulnerability. 'Enslaved imagination' means the mind has been so shaped by imperial systems that it cannot conceive of an alternative."}
+    ],
+    ko: [
+      { q:"히브리어 제목 베미드바르(בְּמִדְבַּר)는 무엇을 의미하며, 그리스어 제목 '아리트모이(Arithmoi, 민수기)'와 신학적으로 어떻게 다릅니까?", opts:["베미드바르 = '율법'; 아리트모이 = '여정'","베미드바르 = '광야에서' (실존적 배경); 아리트모이 = '수' (신적 질서화). 종합: 이스라엘이 여정하는 동안 하나님이 질서를 부여하신다.","베미드바르 = '모세와 함께'; 아리트모이 = '인구조사'","베미드바르 = '언약'; 아리트모이 = '백성'"], correct:1, exp:"히브리어 베미드바르('광야에서')는 이스라엘의 ◉ 전환 공간 실존 상태를 강조합니다. 그리스어 아리트모이('수')는 하나님의 주권적 질서화를 반영합니다. 종합: 하나님은 이스라엘이 노예 상태에서 약속으로 여정하는 동안(광야) 그들을 질서화(세심)하십니다."},
+      { q:"v6.2에 따르면, 열 명의 정탐꾼이 가데스-바네아(민 13–14)에서 범한 공간적 오류는 무엇입니까?", opts:["그들이 가나안 성읍들의 규모를 과장했다","그들이 완전한 정찰을 마치지 않았다","에틱 포착(Etic capture) — 자신들을 언약 정체성이 아닌 적의 시선으로 본 것","그들이 정탐 임무에 대한 모세의 직접 명령을 어겼다"], correct:2, exp:"'우리는 스스로 보기에도 메뚜기 같으니 그들의 보기에도 그와 같았을 것이니라' — 이 순서가 폭로적입니다. 그들은 네피림의 에틱 관점을 자신들에게 채택했습니다. v6.2: 에틱 포착 — 당신을 위축시키려는 자들의 시선으로 자신을 보는 것."},
+      { q:"v6.2 공간 신학에서, 민수기의 광야는 2×3 공간 장의 어느 위치를 나타냅니까?", opts:["● 집 — 언약적 안전과 공급의 장소","○ 유배 — 이스라엘의 죄에 대한 영구적 형벌","◉ 전환 — 형성의 1차적 지대인 전환적 공간","□ 분석가 — 외부적 관찰의 위치"], correct:2, exp:"광야는 ◉ 전환 공간입니다. 그것은 형벌만의 공간(○ 유배)도 낙원(● 집)도 아닙니다. v6.2에서 전환적 공간은 인간 존재와 신적 만남의 1차적 지대입니다."},
+      { q:"민수기 26장의 두 번째 인구조사(601,730명)가 민수기 1장(603,550명)과 비교하여 갖는 신학적 의미는 무엇입니까?", opts:["이스라엘의 군사력이 증가했음을 보여준다","언약의 연속성을 입증한다 — 하나님이 다시 세신다; 약속은 실패를 초월한다","40년 방랑이 이스라엘의 인구에 실제로 해를 끼치지 않았음을 증명한다","아론의 아들들 아래 새로운 제사장 행정의 시작을 표시한다"], correct:1, exp:"심판받은 세대의 죽음을 넘어 거의 동일한 숫자. 하나님이 다시 세십니다 — 동일한 하나님, 동일한 언약, 새로운 세대. 세대적 실패를 가로지르는 언약 연속성이 이 책의 핵심 신학적 주장입니다."},
+      { q:"놋뱀(민 21:4–9)과 요한복음 3:14–15은 함께 v6.2의 어떤 해석학적 범주를 예시합니까?", opts:["에믹 주장 — 민수기 자체가 기독론적 의미를 의도함","전환적 정경적 다리 — 두 성약 사이의 공간에서의 예표론적 상응","에틱 문화적 유비 — 표면적 유사성을 주목함","6행 규칙 위반"], correct:1, exp:"v6.2의 6행 규칙과 전환적 해석 규약에 따라: 이 예표론적 독법은 전환적 공간에서 구축된 정경적 다리입니다. 예수님 자신이 이 연결을 만드십니다(요 3:14–15). 이것은 민수기의 원래 청중이 들은 것이 아닙니다; 이것은 정경적 공동체가 제안하는 것입니다."},
+      { q:"슬로브핫의 딸들(민 27:1–11)이 v6.2의 정의 틀에서 중요한 이유는 무엇입니까?", opts:["그들이 레위 제사장으로 섬기도록 허용된 최초의 여성들이었기 때문에","그들의 사례가 사람들을 전환 공간에서 정체시키는 구조적 장치들이 다루어질 수 있음을 — 그리고 언약 율법이 확장될 수 있음을 보여주기 때문에","그들이 상속법이 이스라엘에서 이미 성별 평등적이었음을 증명했기 때문에","그들의 이야기가 신약의 여성 지도자 포함을 예표하기 때문에"], correct:1, exp:"딸들이 자신들의 전환 공간 상황을 모세에게, 모세는 하나님께 가져가고, 하나님이 율법을 확장하십니다. 운동 중인 언약적 정의: 사람들을 움직임의 가능성 없이 정체시키던 구조적 장치들이 하나님 앞에 명명되고, 율법이 변화합니다."},
+      { q:"브루거만이 민수기의 원망 서사들이 '노예화된 상상력'을 드러낸다고 말할 때 무엇을 의미합니까?", opts:["이스라엘이 문자 그대로 여전히 노예 상태였다","그 원망들이 제사장 편집자들에 의해 창작되었다","이집트를 향한 이스라엘의 그리움은 여전히 제국의 안전에 의해 형성된 마음을 보여준다 — 억압의 예측 가능성 없이는 자유를 상상할 수 없는","이 서사가 이스라엘의 믿음이 처음부터 항상 약했음을 증명한다"], correct:2, exp:"이집트는 억압을 통한 안전 — 예측 가능하고, 통제되고, 이해 가능한 것을 나타냅니다. 광야는 취약함을 통한 자유를 나타냅니다. '노예화된 상상력'은 마음이 제국의 체계에 의해 너무 깊이 형성되어 대안을 상상할 수 없게 된 것을 의미합니다."}
+    ]
+  },
+  deu: {
+    en: [
+      { q:"What does the Hebrew title Debarim (דְּבָרִים) mean, and why is this theologically significant?", opts:["'The Laws' — signaling legal repetition","'Words' — framing the book as address (God speaking through Moses), not mere legislation","'Remember' — the book's central pedagogical command","'The Covenant' — naming the book's structural principle"], correct:1, exp:"'Words' (Debarim) frames Deuteronomy as speech — active divine address mediated through Moses to a living community. The book's genre is sermonic, not legislative. Moses is a preacher-teacher urgently exhorting covenant faithfulness to people about to cross a threshold."},
+      { q:"The Shema (Deut 6:4–9) commands love of YHWH with heart, soul, and strength. In v6.2's framework, what type of identity does this define?", opts:["Static ontological identity — what Israel essentially is by birth","Ethnic identity — what distinguishes Israel by race","Directional-relational identity — orientation → TOWARD YHWH as the constitutive act of being Israel","Legal identity — what obligations Israel has contracted"], correct:2, exp:"The Shema defines Israel not by ethnicity or territory but by the direction of its love. In v6.2: identity is WHERE one is + direction of motion. 'Hear, O Israel' is an orientation command — turn your whole self → TOWARD YHWH."},
+      { q:"Where does Moses deliver the three speeches of Deuteronomy, and why does this location matter spatially?", opts:["Mount Sinai — the site of original covenant revelation","The Jordan River — at the moment of actual crossing","The Plains of Moab — the final deterritorialized moment before reterritorialization","Kadesh-Barnea — the site of the original KAIROS failure"], correct:2, exp:"The Plains of Moab is the final ◉ BRIDGE before entry. In Movement Theology: Egypt (oppression) → Wilderness (deterritorialization) → Moab (decision point) → Canaan (reterritorialization). Deuteronomy's urgent question: How will you enter?"},
+      { q:"Deuteronomy 30:15–20 presents 'The Two Ways.' How does v6.2 map this passage spatially?", opts:["Two physical routes into Canaan","→ TOWARD (life/blessing via covenant faithfulness) vs. ← AWAY (death/curse via abandonment) — the book's governing KAIROS","The ◉ BRIDGE vs. ● HOME positions","Past-oriented memory vs. future-oriented hope"], correct:1, exp:"The Two Ways in v6.2: → TOWARD = life, blessing, covenant obedience; ← AWAY = death, curse, covenant abandonment. 'Choose life' is a real command at a real KAIROS threshold. The choice is possible, the BRIDGE is crossable."},
+      { q:"Deuteronomy 15's Year of Release and Deuteronomy 17's King Law together express what structural principle?", opts:["Israel's economic simplicity compared to surrounding nations","The Levitical priesthood's authority over civic affairs","Covenant architecture that prevents the re-creation of Egypt's oppressive fixed power inside Canaan","Moses' personal preference for egalitarian organization"], correct:2, exp:"Brueggemann: the social legislation is the Shema made concrete. Year of Release prevents permanent poverty. The King Law prevents imperial accumulation. Together they prevent any person from owning ◉ BRIDGE permanently — so that Canaan does not become a new Egypt."},
+      { q:"The 'Prophet Like Moses' passage (Deut 18:15) is classified in v6.2 as what type of canonical claim?", opts:["An Emic claim — the original community understood this as direct prediction of Jesus","A Transitional canonical bridge — an interpretive proposal from between-the-Testaments space, following the Row 6 Rule","An Etic cultural analogy — prophets in many cultures serve Moses-like roles","A Systematic Theology datum about the nature of prophecy"], correct:1, exp:"Per v6.2's Row 6 Rule: canonical claims always sit in the Transitional column. The christological reading of Deut 18:15 is a Transitional canonical bridge — built from the BRIDGE position of interpreters standing between the Testaments."},
+      { q:"Moses dies on Nebo seeing Canaan but not entering. What does v6.2 make of this for teachers and leaders?", opts:["It is a cautionary tale against disobedience","It demonstrates leaders should not be attached to outcomes","Moses as paradigm: faithful ◉ BRIDGE leadership does not require personal arrival — preparation, transmission, and naming the KAIROS is complete in itself","It promises all faithful leaders will see the fulfillment of their work"], correct:2, exp:"Moses dies in ◉ BRIDGE — never arriving at ● HOME. Yet his faithfulness does not require entry. He named the choice, transmitted memory, and handed the covenant to Joshua. The preacher-teacher who cannot enter is the paradigm of faithful BRIDGE leadership."}
+    ],
+    ko: [
+      { q:"히브리어 제목 데바림(דְּבָרִים)은 무엇을 의미하며, 신명기에서 신학적으로 왜 중요합니까?", opts:["'율법들' — 출애굽기/레위기/민수기 법전의 법적 반복을 신호함","'말씀들' — 이 책을 단순한 입법이 아닌 부름의 말씀(하나님이 모세를 통해 말씀하심)으로 규정함","'기억하라' — 이 책의 핵심 교육적 명령","'언약' — 이 책의 구조 원리를 명명함"], correct:1, exp:"'말씀들'(데바림)은 신명기를 연설 — 살아있는 공동체에게 모세를 통해 중재된 능동적 신적 부름 — 로 규정합니다. 이 책의 장르는 입법적이 아니라 설교적입니다. 모세는 문턱을 건너려는 사람들에게 언약 신실함을 긴박하게 권면하는 목사-교사입니다."},
+      { q:"쉐마(신 6:4–9)는 마음과 뜻과 힘을 다하여 여호와를 사랑하라고 명령합니다. v6.2의 틀에서 이것은 어떤 유형의 정체성을 정의합니까?", opts:["정적 존재론적 정체성 — 이스라엘이 출생에 의해 본질적으로 무엇인가","민족적 정체성 — 이스라엘을 인종적으로 구별하는 것","방향적-관계적 정체성 — → 여호와를 향한 방향 설정이 이스라엘임의 구성적 행위","법적 정체성 — 이스라엘이 계약한 의무들"], correct:2, exp:"쉐마는 이스라엘을 민족성이나 영토가 아니라 사랑의 방향으로 정의합니다. v6.2에서: 정체성은 자신이 어디에 있는가 + 운동의 방향. '이스라엘아 들으라'는 방향 설정 명령입니다 — 당신의 전 존재를 → 여호와를 향해 돌리라."},
+      { q:"모세는 신명기의 세 편의 설교를 어디서 전합니까, 그리고 v6.2에서 이 위치는 왜 공간적으로 중요합니까?", opts:["시내산 — 원래 언약 계시의 장소","요단강 — 실제 건너감의 순간","모압 평지 — 재영토화 이전의 마지막 탈영토화 순간","가데스-바네아 — 원래 카이로스 실패의 장소"], correct:2, exp:"모압 평지는 입성 전 마지막 ◉ 전환 공간입니다. 운동 신학에서: 이집트(억압) → 광야(탈영토화) → 모압(결단점) → 가나안(재영토화). 신명기의 긴박한 질문: 당신은 어떻게 들어갈 것입니까?"},
+      { q:"신명기 30:15–20은 '두 길'을 제시합니다. v6.2는 이 구절을 어떻게 공간적으로 지도화합니까?", opts:["가나안으로 들어가는 두 개의 물리적 경로","→ 향함 (언약 신실함을 통한 생명/복) vs. ← 멀어짐 (포기를 통한 사망/화) — 이 책의 지배적 카이로스","◉ 전환 위치 vs. ● 집 위치","과거 지향적 기억 vs. 미래 지향적 소망"], correct:1, exp:"v6.2에서 두 길: → 향함 = 생명, 복, 언약 순종; ← 멀어짐 = 사망, 화, 언약 포기. '생명을 택하라'는 실재하는 카이로스 문턱에서의 실재하는 명령입니다. 선택은 가능하며, ◉ 전환 공간은 건널 수 있습니다."},
+      { q:"신명기 15장의 면제년과 신명기 17장의 왕법은 함께 어떤 구조적 원칙을 표현합니까?", opts:["주변 나라들과 비교된 이스라엘의 경제적 단순성","시민 및 경제 문제에 대한 레위 제사장직의 권위","가나안 안에서 이집트의 억압적 고정 권력의 재창조를 막는 언약 건축 설계","평등주의적 공동체 조직에 대한 모세의 개인적 선호"], correct:2, exp:"브루거만: 사회 법률은 구체화된 쉐마입니다. 면제년은 영구적 빈곤을 막습니다. 왕법은 제국적 축적을 막습니다. 함께 그들은 어떤 사람도 ◉ 전환 공간을 영구적으로 소유하지 못하게 합니다 — 가나안이 새로운 이집트가 되지 않도록."},
+      { q:"'모세와 같은 선지자' 구절(신 18:15)은 v6.2에서 어떤 유형의 정경적 주장으로 분류됩니까?", opts:["에믹 주장 — 원래 공동체가 이것을 예수님에 대한 직접적 예언으로 이해했다","전환적 정경적 다리 — 두 성약 사이의 공간에서 구축된 해석적 제안, 6행 규칙 적용","에틱 문화적 유비 — 많은 문화에서 예언자들이 모세 같은 역할을 한다","예언의 본성에 관한 조직신학적 자료"], correct:1, exp:"v6.2의 6행 규칙에 따라: 정경적 주장들은 항상 전환적 열에 위치합니다. 신 18:15에 대한 기독론적 독법은 두 성약 사이에 서 있는 해석자들의 전환 공간 위치에서 구축된 전환적 정경적 다리입니다."},
+      { q:"모세는 느보 산에서 가나안을 바라보지만 들어가지 못하고 죽습니다. v6.2는 교사들과 지도자들에게 이것이 무엇을 의미한다고 봅니까?", opts:["불순종에 대한 경고적 이야기","지도자들이 결과에 집착하지 말아야 함을 보여준다","모세를 패러다임으로 삼아: 신실한 ◉ 전환 공간 지도력은 개인적 도착을 필요로 하지 않는다 — 준비, 전달, 그리고 카이로스의 명명은 그 자체로 완결된다","모든 신실한 지도자들이 자신의 사역의 열매를 보게 될 것을 약속한다"], correct:2, exp:"모세는 ◉ 전환 공간에서 죽습니다 — ● 집에 결코 도착하지 못합니다. 그러나 그의 신실함은 입성을 필요로 하지 않습니다. 그는 선택을 명명했고, 기억을 전달했으며, 여호수아에게 언약을 넘겼습니다. 들어갈 수 없는 설교자-교사가 신실한 전환 공간 지도력의 패러다임입니다."}
+    ]
+  }
+};
+
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+let lang = 'en';
+let currentBook = 'lev';
+const sectionState = { lev: 'overview', num: 'overview', deu: 'overview' };
+const quizState = {};
+const BOOKS = ['lev','num','deu'];
+const SECS  = ['overview','structure','themes','scholars','formation','quiz'];
+
+/* ═══════════════════════════════════════════════
+   RENDER BOOK PANEL
+═══════════════════════════════════════════════ */
+function renderBook(book) {
+  const t = T[lang];
+  const bt = t.books[book];
+  const ct = content[book];
+  const stats = ct.stats;
+  const statLabels = bt.statLabels;
+  const bookIdx = BOOKS.indexOf(book);
+  const curSec = sectionState[book];
+
+  const tagHtml = bt.tags.map((tag, i) =>
+    `<span class="spatial-tag ${bt.tagClasses[i]}">${tag}</span>`
+  ).join('');
+
+  const secBtnsHtml = SECS.map((s, i) =>
+    `<button class="sec-btn ${sectionState[book] === s ? 'active' : ''}" onclick="switchSection('${book}','${s}')">${t.secBtns[i]}</button>`
+  ).join('');
+
+  let bodyHtml;
+  if (curSec === 'quiz') {
+    bodyHtml = renderQuizSection(book);
+  } else {
+    bodyHtml = ct[lang][curSec] || '';
+  }
+
+  document.getElementById(`panel-${book}`).innerHTML = `
+    <div class="book-hero" data-symbol="${bt.title.substring(0,3).toUpperCase()}">
+      <div>
+        <div class="book-label">${bt.label}</div>
+        <h2>${bt.title}</h2>
+        <div class="book-subtitle">${bt.subtitle}</div>
+        <div class="book-hebrew">${bt.hebrew}</div>
+        <div class="tag-row">${tagHtml}</div>
+      </div>
+      <div class="book-stats">
+        ${stats.map((v,i) => `<div class="stat-box"><span class="stat-num">${v}</span><span class="stat-label">${statLabels[i]}</span></div>`).join('')}
+      </div>
+    </div>
+    <nav class="section-nav">${secBtnsHtml}</nav>
+    <div id="sec-body-${book}">${bodyHtml}</div>
+  `;
+
+  if (curSec === 'quiz') {
+    bindQuiz(book);
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   QUIZ RENDER
+═══════════════════════════════════════════════ */
+function renderQuizSection(book) {
+  const t = T[lang];
+  const bookIdx = BOOKS.indexOf(book);
+  const state = quizState[book] || { answered: 0, correct: 0, answers: {} };
+  const answered = state.answered;
+  const pct = (answered / 7) * 100;
+
+  return `
+    <div class="quiz-header">
+      <h3>${t.quizTitle[bookIdx]}</h3>
+      <p>${t.quizSub}</p>
+    </div>
+    <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="${book}-progress" style="width:${pct}%"></div></div>
+    <div id="${book}-qcontainer"></div>
+    <div class="quiz-score-board ${answered === 7 ? 'visible' : ''}" id="${book}-score">
+      <div class="score-num">${state.correct}/7</div>
+      <div class="score-label">${t.scoreLabel[bookIdx]}</div>
+      <div class="score-message">${t.scoreMsg[state.correct] || ''}</div>
+      <button class="btn-retake" onclick="resetQuiz('${book}')">${t.retake}</button>
+    </div>
+  `;
+}
+
+function buildQuizQuestions(book) {
+  const t = T[lang];
+  const bookIdx = BOOKS.indexOf(book);
+  const qs = quizData[book][lang];
+  const state = quizState[book] || { answered: 0, correct: 0, answers: {} };
+  const container = document.getElementById(`${book}-qcontainer`);
+  if (!container) return;
+  container.innerHTML = '';
+
+  qs.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `${book}-qcard${i}`;
+
+    const letters = ['A','B','C','D'];
+    const answered = state.answers[i] !== undefined;
+    const selected = state.answers[i];
+
+    const optsHtml = q.opts.map((opt, j) => {
+      let cls = 'q-option';
+      if (answered) {
+        cls += ' answered';
+        if (j === q.correct) cls += ' show-correct';
+        if (j === selected && selected !== q.correct) cls += ' wrong';
+        if (j === selected && selected === q.correct) cls += ' correct';
+      }
+      return `<div class="${cls}" id="${book}-q${i}-opt${j}" onclick="selectAnswer('${book}',${i},${j})">
+        <span class="opt-letter">${letters[j]}</span><span>${opt}</span></div>`;
+    }).join('');
+
+    const expVisible = answered ? 'visible' : '';
+    card.innerHTML = `
+      <div class="q-number">${t.qLabel(i)}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="q-options">${optsHtml}</div>
+      <div class="q-explanation ${expVisible}" id="${book}-exp${i}">${q.exp}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function bindQuiz(book) {
+  if (!quizState[book]) {
+    quizState[book] = { answered: 0, correct: 0, answers: {} };
+  }
+  buildQuizQuestions(book);
+}
+
+function selectAnswer(book, qIdx, optIdx) {
+  if (!quizState[book]) quizState[book] = { answered: 0, correct: 0, answers: {} };
+  const state = quizState[book];
+  if (state.answers[qIdx] !== undefined) return;
+
+  const q = quizData[book][lang][qIdx];
+  state.answers[qIdx] = optIdx;
+  state.answered++;
+  if (optIdx === q.correct) state.correct++;
+
+  // Update option styles
+  const allOpts = document.querySelectorAll(`#${book}-qcard${qIdx} .q-option`);
+  allOpts.forEach(o => o.classList.add('answered'));
+  const selOpt = document.getElementById(`${book}-q${qIdx}-opt${optIdx}`);
+  const corrOpt = document.getElementById(`${book}-q${qIdx}-opt${q.correct}`);
+  if (optIdx === q.correct) { selOpt.classList.add('correct'); }
+  else { selOpt.classList.add('wrong'); corrOpt.classList.add('show-correct'); }
+
+  document.getElementById(`${book}-exp${qIdx}`).classList.add('visible');
+
+  // Progress
+  const prog = document.getElementById(`${book}-progress`);
+  if (prog) prog.style.width = (state.answered / 7 * 100) + '%';
+
+  if (state.answered === 7) {
+    setTimeout(() => showScore(book), 700);
+  }
+}
+
+function showScore(book) {
+  const t = T[lang];
+  const bookIdx = BOOKS.indexOf(book);
+  const state = quizState[book];
+  const scoreEl = document.getElementById(`${book}-score`);
+  if (!scoreEl) return;
+  scoreEl.innerHTML = `
+    <div class="score-num">${state.correct}/7</div>
+    <div class="score-label">${t.scoreLabel[bookIdx]}</div>
+    <div class="score-message">${t.scoreMsg[state.correct] || t.scoreMsg[6]}</div>
+    <button class="btn-retake" onclick="resetQuiz('${book}')">${t.retake}</button>
+  `;
+  scoreEl.classList.add('visible');
+  scoreEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function resetQuiz(book) {
+  quizState[book] = { answered: 0, correct: 0, answers: {} };
+  renderBook(book);
+  // re-bind after DOM update
+  setTimeout(() => bindQuiz(book), 50);
+}
+
+/* ═══════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════ */
+function switchBook(book) {
+  currentBook = book;
+  BOOKS.forEach(b => {
+    document.getElementById(`panel-${b}`).classList.toggle('active', b === book);
+    document.getElementById(`tab-${b}`).classList.toggle('active', b === book);
+  });
+  renderBook(book);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchSection(book, sec) {
+  sectionState[book] = sec;
+  renderBook(book);
+  if (sec === 'quiz') {
+    setTimeout(() => bindQuiz(book), 60);
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   LANGUAGE SWITCH
+═══════════════════════════════════════════════ */
+function setLang(l) {
+  lang = l;
+  document.body.classList.toggle('lang-ko', l === 'ko');
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+  document.getElementById('btn-ko').classList.toggle('active', l === 'ko');
+
+  const t = T[l];
+  document.getElementById('hdr-title').textContent = t.hdrTitle;
+  document.getElementById('hdr-sub').textContent = t.hdrSub;
+  document.getElementById('hdr-axiom').textContent = t.hdrAxiom;
+  document.getElementById('footer-text').innerHTML = t.footer;
+
+  // Update tab labels
+  BOOKS.forEach((b, i) => {
+    document.getElementById(`tab-${b}-label`).textContent = t.tabs[i];
+  });
+
+  // Re-render all panels
+  BOOKS.forEach(b => renderBook(b));
+  // Re-bind quiz on active panel if needed
+  if (sectionState[currentBook] === 'quiz') {
+    setTimeout(() => bindQuiz(currentBook), 80);
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+BOOKS.forEach(b => renderBook(b));
+// Only active panel visible
+BOOKS.forEach(b => {
+  if (b !== 'lev') document.getElementById(`panel-${b}`).classList.remove('active');
+});
+</script>
+</body>
+</html>
